@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Reworded localisation entries flagged by the in-game Publisher. The summary credits the original creator under the published name Zlatý Bludišťák. Updated several Czech labels and the Chinese wording for a start without a dock.
+
 ## 1.0.1
 
 - Reworked the Mod Browser summary in all six locales. The last paragraph gives the version and credits R4g3D, original Advanced Game Settings creator Woprok (Zlatý Bludišťák), and Joshua Sachtleben for compatibility updates.

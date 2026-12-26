@@ -1,7 +1,7 @@
 ﻿ID,SourceText,TranslatedText
 1,Mod Title,Advanced Settings
-2,,"Rozšiřuje standardní herní režim Age of Empires IV o další možnosti nastavení zápasu.\n\nPřidává podmínky vítězství, jako jsou skóre, klasický Král kopce a závod o div světa. Vyberte si například nomádský nebo opevněný start a nastavte příměří a diplomacii, omezení věku, handicapy, suroviny...\n\n[v1.0.1] Herní režim od R4g3D. Vychází z Advanced Game Settings od Woproka (Zlatý Bludišťák), s aktualizacemi kompatibility od Joshuy Sachtlebena."
-3,,"Přizpůsobitelné šarvátky s volitelným začátkem, podmínkami vítězství, populací, surovinami a diplomacií."
+2,,"Rozšiřuje standardní herní režim Age of Empires IV o další možnosti nastavení zápasu.\n\nPřidává podmínky vítězství, jako jsou skóre, klasický Král kopce a závod o div světa. Vyberte si například nomádský nebo opevněný start a nastavte příměří a diplomacii, omezení věku, handicapy, suroviny...\n\n[v1.0.2] Herní režim od R4g3D. Vychází z Advanced Game Settings od tvůrce Zlatý Bludišťák. Aktualizace kompatibility připravil Joshua Sachtleben."
+3,,"Upravte typ startu, podmínky vítězství, počet obyvatel, suroviny a diplomacii."
 4,,Podmínky pro výhru
 5,,Zničení
 6,,Zničte všechny nepřátele. Tato možnost je povinná
@@ -90,7 +90,7 @@
 89,,Časovač divú světa 
 90,,Čas potřebný k uspěšné obraně divú světa
 91,,Div sveta poslední stání
-92,,Zničení hotového zázraku odstraní majitele
+92,,"Pokud zázrak padne po dokončení, jeho vlastník prohraje."
 93,,Cena divu sveta
 94,,Škálujte náklady na zázrak na základě počtu hráčů. To definuje další množství všech zdrojů na hráče. Cena začíná na 3000 za každý zdroj.
 95,,0 za hráče
@@ -103,7 +103,7 @@
 102,,2000 za hráče
 103,,Nastavení hry
 104,,Tribut
-105,Players can send resources to allies,Hráči mohou posílat zdroje spojencům
+105,Players can send resources to allies,Suroviny lze darovat hráčům ve spojenectví.
 106,,Diplomacie
 107,,Hráči si mohou nastavit své vlastní aliance
 108,,Týmové vidění
@@ -143,7 +143,7 @@
 142,,Časovač skóre
 143,,Čas
 144,,Minimální populační kapacita
-145,,Mění počáteční kapacitu populace bez domů. Nepřekročí maximální kapacitu obyvatel.
+145,,Určuje startovní počet obyvatel i bez domů. Platí celkový populační limit.
 146,,Maximální populační kapacita
 147,,Mění maximální kapacitu populace. Vyžaduje domy
 148,,0
@@ -198,14 +198,14 @@
 197,,Počáteční král
 198,,Každý hráč začíná z králem blízko začátku
 199,,Zvonek
-200,,Obsahuje velikonoční vajíčko
+200,,Obsahuje skryté překvapení.
 201,,Předčasný trh
 202,,Umožňuje výstavbu trhu v době temna
 203,,Bombardování stromů
 204,,Umožňuje obléhacím zařízením a lodím s vlastností cíl zem ničit stromy
 205,,Rychlost simulace
 206,,Mění rychlost simulace hry. Tuto možnost nelze aktivovať ve hře pro více hráčů a bude zakázána.
-207,,Herní hodnotity
+207,,Tempo činností
 208,,Vynásobí všechny následující rychlosti shromažďování
 209,,1-krát
 210,,2-krát
@@ -251,7 +251,7 @@
 250,,Deaktivuje stavbu doků v jakémkoli věku
 251,,Střední
 252,,Bojujte až do hořkého konce.
-253,,Převahu až do konce.
+253,,Vydržte do závěru zápasu.
 254,,Monarcha nepodléhá žádné pozemské autoritě
 255,,Král
 256,,Opevněný
@@ -284,7 +284,7 @@
 283,,Červené
 284,Yellow,Zlatá
 285,,Zelená
-286,,Tyrkysový
+286,,Modrozelená
 287,,Nachový
 288,,Oranžový
 289,,Růžový
@@ -396,7 +396,7 @@
 395,King of the Hill AGS,Advanced Settings - King of the Hill
 396,"Provides quick way to play King of the Hill on any map.\n\nHelp, feedback, bug reports and contribution to mode can be done at:\nhttps://github.com/R4g3D/AOE4-AdvancedSettings","Poskytuje rychlý způsob, jak hrát Král Kopce na jakékoli mapě.\n\nNápovědu, zpětnou vazbu, hlášení chyb a příspěvek k režimu lze provést na:\nhttps://github.com/R4g3D/AOE4-AdvancedSettings"
 397,,"Násobitel počátečních zdrojů"
-398,,"Vynásobí počáteční zásoby po použití vybraného přednastavení."
+398,,"Násobí zásoby, které hráči dostanou podle nastavení startu."
 399,,"Násobitel rychlosti sběru"
 400,,"Mění rychlost sběru jídla, dřeva, zlata a kamene. Hodnota nad 1x nahradí vliv rychlosti hry na sběr."
 401,,"Násobitel množství v ložiscích"

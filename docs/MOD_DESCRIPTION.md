@@ -2,11 +2,11 @@
 
 ## Mod Browser
 
-> Extends the standard Age of Empires IV game mode with more ways to customise your match settings.
+> Extends the standard Age of Empires IV game mode with more options for custom matches.
 >
-> Adds victory conditions such as Score, classic King of the Hill, Wonder Rush, and more. Choose different starts, including Nomad and Fortified, and customise treaties and diplomacy, age restrictions, handicaps, resources...
+> Victory options include Score, classic King of the Hill, Wonder Rush, and more. Choose different starts, including Nomad and Fortified, and customise treaties and diplomacy, age restrictions, handicaps, resources...
 >
-> [v1.0.1] Game Mode by R4g3D. Based on Advanced Game Settings by Woprok (Zlatý Bludišťák), with compatibility updates from Joshua Sachtleben.
+> [v1.0.2] Game Mode by R4g3D. Based on Advanced Game Settings by Zlatý Bludišťák, with compatibility updates from Joshua Sachtleben.
 
 The short description is embedded in `assets/mod.rdo` through localisation key 2. Key 1 supplies the public title. The version command updates the version in the final paragraph in all six locales. The Publisher uses the signed-in account for publisher identity. The RDO `Version="1"` is a reflection schema field.
 

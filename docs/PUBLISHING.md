@@ -20,6 +20,12 @@ The clean Windows Steam `17.1.12465` install showed one local **Advanced Setting
 4. After reviewing the listing, use **Publish Mod** in the official client. Open the published entry and record its public mod ID and URL in this guide and the GitHub release. The project UUID and the public listing ID are separate identifiers.
 5. Ask the other player to find **Advanced Settings** by **R4g3D** in Browse Mods, subscribe, and confirm that it appears under **Game Setup → Change** and can join the intended custom lobby. [Official publishing and use guide](https://support.ageofempires.com/hc/en-us/articles/4416968609044-Publishing-and-Using-Mods)
 
+## Publisher rejection
+
+If the Publisher reports inappropriate content, capture the full scrollable dialog. The locale name and ID identify the row in `assets/locdb/Advanced Settings_<locale>.csv`. The 1.0.1 dialog flagged the author’s GitHub handle in the embedded summary and several ordinary Czech and Chinese game labels. The summary uses the original listing’s creator name, Zlatý Bludišťák. The full credits include Woprok and the source link.
+
+The client can show a rejection after `warnings.log` records `errorCode: 0` and a mod ID. Confirm publication through the green **Published** entry or search from another account.
+
 ## Updating the existing listing
 
 Keep the project UUID, publisher account, and public listing association. Build the new SemVer version and verify the updated local entry, then publish that local version from the existing project via **Mod Publisher**. The official publisher updates the linked public version. Check that its public ID is unchanged and the versioned description now matches the new GitHub tag. [Official update behaviour](https://support.ageofempires.com/hc/en-us/articles/4416968609044-Publishing-and-Using-Mods)
