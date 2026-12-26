@@ -2,6 +2,7 @@
 -- Authors:
 -- Relic
 -- Woprock
+-- Joshua Sachtleben
 --
 -- Description:
 -- Simplified access to civilization specific blueprints.
@@ -468,6 +469,28 @@ AGS_ENTITY_TABLE = {
 	},
 }
 
+-- Exact starting assets verified in the installed attribute archive. Other buildings
+-- and units continue to use the game's civilisation/type resolver.
+local STARTING_BLUEPRINT_SUFFIXES = {
+	byzantine_ha_mac = "byz_ha_mac",
+	japanese_ha_sen = "jpn_ha_sen",
+	jin_dynasty = "jin",
+	lancaster = "lan",
+	mongol_ha_gol = "mon_ha_gol",
+	scots = "sco",
+	sultanate_ha_tug = "sul_ha_tug",
+	templar = "tem",
+	vikings = "vik",
+}
+for civilisation, suffix in pairs(STARTING_BLUEPRINT_SUFFIXES) do
+	AGS_ENTITY_TABLE[civilisation] = {
+		villager = "unit_villager_1_" .. suffix,
+		scout = "unit_scout_1_" .. suffix,
+		king = "unit_king_1_" .. suffix,
+		town_center_capital = "building_town_center_capital_" .. suffix,
+	}
+end
+
 AGS_CIV_ABBASID = "abbasid"
 AGS_CIV_ABBASID_HA_01 = "abbasid_ha_01"
 AGS_CIV_AYYUBID_CMP = "ayyubid_cmp"
@@ -511,6 +534,8 @@ AGS_CIV_PREFIXES = {
 	ottoman = "ott_",
 	rus = "rus_",
 	sultanate = "sul_",
+	scots = "sco_",
+	vikings = "vik_",
 }
 
 AGS_UPGRADE_AGES = {
@@ -1159,7 +1184,10 @@ AGS_UPGRADE_TABLE = {
 function AGS_GetCivilizationEntity(player_civ, bp_type)
 	local blueprints = AGS_ENTITY_TABLE[player_civ]
 	if blueprints and blueprints[bp_type] then
-		return BP_GetEntityBlueprint(blueprints[bp_type])
+		local blueprint = BP_GetEntityBlueprint(blueprints[bp_type])
+		if blueprint then
+			return blueprint
+		end
 	end
 	Cardinal_TypeToBlueprint_Init()
 	if Cardinal_TypeToBlueprint_GetCivData(player_civ) then
@@ -1176,7 +1204,10 @@ end
 function AGS_GetCivilizationUnit(player_civ, bp_type)
 	local blueprints = AGS_ENTITY_TABLE[player_civ]
 	if blueprints and blueprints[bp_type] then
-		return BP_GetSquadBlueprint(blueprints[bp_type])
+		local blueprint = BP_GetSquadBlueprint(blueprints[bp_type])
+		if blueprint then
+			return blueprint
+		end
 	end
 	Cardinal_TypeToBlueprint_Init()
 	if Cardinal_TypeToBlueprint_GetCivData(player_civ) then
@@ -1257,8 +1288,11 @@ end
 -- Spawn squad and return it to caller in squad group.
 function AGS_SpawnSquad(player_id, sgroup_name, bp_squad, position, position_offset, count)
 	local squad_group = SGroup_CreateIfNotFound(sgroup_name)
+	if count == 0 then
+		return squad_group
+	end
 	if not bp_squad then
-		AGS_Print("No squad blueprint for " .. sgroup_name)
+		AGS_Print("No squad blueprint for " .. sgroup_name .. " / " .. Player_GetRaceName(player_id))
 		return squad_group
 	end
 	if position == nil then
