@@ -14,6 +14,8 @@ See the [build guide](docs/BUILD.md) to build and install a local copy, the [arc
 
 Select **Advanced Settings** in **Skirmish Game → Game Setup → Change**. Nomad, City States and King of the Hill also expose the three resource controls. Tournament Nomad uses its fixed settings. See [compatibility notes](docs/COMPATIBILITY.md) for coverage and test status.
 
+The current local build is **0.1.2-dev** for game build **17.1.12465**. Its starting, wonder, and age data cover all 25 playable civilisations, including Scots and Vikings. Automated checks and Content Editor packaging passed. The live two-human versus two-AI match is pending. [Civilisation matrix](docs/CIVILISATIONS.md) · [Single 2v2 test](docs/TESTING.md#consolidated-compatibility-test)
+
 ## Features:
 * Regicide  
 _Each player starts with a king unit and goal is to protect player's king and defeat all other kings._
@@ -104,9 +106,7 @@ Optional:
 ### Known Issues
 
 #### AI
-Game has currently no dedicated API for AI as an result any issue related to AI behaviour can't be fixed. So any behaviour such as AI aging up even if players can't or AI being slower then expected to age up or plays/behaves worse then in standard game is out of reach to fix at the moment for a mod...  
-For some reason AI doesn't like gamemode/script changes and plays worse then normals... Cause of this effect is not known...
-I suggest you to provide feedback to Relic, so they can improve AI or provide official API.  
+The game controls AI planning and production. AGS applies the same population settings to all players and optional handicaps to selected lobby slots. AI build choices, cooperation and production above 200 still need to be verified in a live match. [Compatibility findings](docs/COMPATIBILITY.md#multiplayer-investigation)
 
 #### King Unit
 Currently there is issue where King is T-Posing on death. This issue can't be fixed in the mod as this is currently only Game Mode script.

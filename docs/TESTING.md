@@ -4,43 +4,36 @@ Run tests with the current game and Content Editor, and record the mod commit, p
 
 ## Automated checks
 
-From the repository root, run the descriptor test in PowerShell and the gameplay fixture in Lua 5.3 or Fengari.
+From the repository root, run the descriptor test in PowerShell and the game-data check in Node.js. The game-data check reads the installed SGA indexes and uses Fengari to compile the SCAR sources and run the mocked match logic.
 
 ```powershell
+$game = 'D:\SteamLibrary\steamapps\common\Age of Empires IV'
+npm.cmd install --prefix cache/validation fengari
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tests\Test-Project.ps1
-lua tests/gameplay.lua
+node tests/check-game.js $game cache/validation/node_modules/fengari
 ```
 
-The descriptor check reads the project GUID, structural RDO references, declared locales, option values, defaults, and mode script paths. The mocked SCAR fixture checks parsing, starting resources, harvest rate precedence, treaty duration settings, and exactly-once deposit writes with simulated events. The official Content Editor build and a clean client launch are separate checks.
+The descriptor check covers GUIDs, RDO references, locales, options, defaults, and mode entry points. The game-data check covers shipped and local imports and verifies the playable roster, working blueprint identifiers, unique keys, wonder coverage, research lists and age items against the installed archives. The Lua fixture uses all 25 faction profiles. It exercises starting stockpiles, harvest precedence, deposit re-entry and restore, age bounds, Conquest classification, and a simulated 2v2 with a 600 maximum, directed treaty relationships and AI-slot handicaps. Ordinary Lua 5.3 can run `tests/gameplay.lua` independently. The Content Editor build, client launch, and live match are separate checks.
+
+To regenerate the checked-in profile for this release, fetch `buildings/all.json`, `technologies/all.json` and `upgrades/all.json` from the [pinned AoE4 World revision](https://github.com/aoe4world/data/tree/4152ba70724e8561c919032e6f0d3c5fbbd26c59). Save them as `aoe4world-buildings.json`, `aoe4world-technologies.json` and `aoe4world-upgrades.json` in `cache`. Run `node tests/generate-civilisation-data.js $game cache` and save its stdout as UTF-8 in `assets/scar/helpers/ags_civilisation_data.scar`. Update the roster and check the age groups if a newer patch adds a race or changes its progression.
 
 ## Latest verified build
 
-On Windows Steam `17.1.12465`, the editor packaged and installed `0.1.1-dev`. All 98 SCAR files parsed, the project check passed for five modes and six locales, and the mocked regression checks passed. Installed archive SHA-256 `534F0303D287EAA4A1CAC93CA328C1A1A2200D395611480B9860881E34973ABA`.
+On Windows Steam `17.1.12465`, the editor packaged and installed `0.1.2-dev`. All 99 SCAR files compiled, 103 imports resolved, all 25 wonders were present, and checks passed for 1,900 research assignments, 189 age items, five modes, six locales, and the mocked gameplay. The build and installed 1,914,558-byte archive matched at SHA-256 `5871EBBB2481C1A508F5E83726A49612EC5B3FAFCC62FAE0375C2F5D23078447`.
 
-The previous build loaded all five game-mode descriptors and appeared as a separate entry in My Mods. Its first 10× match stopped during deposit event registration. A match with the corrected package is still needed.
+An earlier build loaded all five game-mode descriptors and appeared as a separate entry in My Mods. The earlier 10× startup failure is documented in [compatibility](COMPATIBILITY.md#resource-deposit-evidence). The current build's live match result is pending.
 
 ## Consolidated compatibility test
 
-Restart the clients so they load the new local archive. Use the same game build and byte-identical package on both PCs. The official guide covers local skirmishes and distribution of published mods. Verify local package selection on both peers before starting the private lobby. [Testing a Mod](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod) · [Publishing and Using Mods](https://support.ageofempires.com/hc/en-us/articles/4416968609044-Publishing-and-Using-Mods)
+1. Install the byte-identical `0.1.2-dev` archive on both PCs and restart both clients on `17.1.12465`. In a private custom lobby use **Advanced Settings** (Standard), **Dry Arabia**, **Initial Teams**, and **Tuning Pack None**. If the game blocks selection or joining with the local package, record that as the result. [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
+2. Put the two humans on one team as **Scots** and **Vikings** and the two opposing AIs as **Jin Dynasty** and **Golden Horde**, where available in the picker. Use Standard settlement and the default villager count, **600** maximum and **0** minimum population, a **3-minute treaty**, **10× deposits**, **1× gathering**, **1× starting resources**, and **Feudal Technology Age**. Select **Economic** handicaps. Give the AI slots **120%** and **150%** and leave the human slots **Disabled**.
+3. On both clients, verify terrain, starting units and villager movement. Check the same unworked mine on both clients. A 4,000 base gold deposit should show 40,000. Check one nearby tree or berry bush as well. Build a Scots Tower House and a Viking Longhouse and confirm that usable housing rises. Record the 600 maximum from the lobby and log. Actual population above 200 is a separate observation if reached in the match.
+4. Watch the AIs build, gather and train through the treaty. Try an ordinary attack order during the treaty and again at expiry. Confirm that both clients see the timer expire, teammates remain allied, opponents become hostile again, and combat proceeds. If practical, finish in the same match and record the victory outcome.
+5. Record the civs, slot assignments, map seed, smoothness on both peers and any differences in deposit amounts. On failure, collect both clients' first SCAR error, `[Advanced Settings]` startup and settings messages, `warnings.log`, the matching `scarlog.txt`, and any `DataCRC*.txt`. Record the approximate match time and last successful action.
 
-Run one private Standard match with two human teammates against two AI opponents. Choose a stock map such as Dry Arabia, normal settlement, default starting villagers, maximum population 600, a three-minute treaty, 10× deposits, and the default gathering and starting-resource multipliers. This uses the new deposit code directly on current blueprints. If the game excludes unpublished modes from multiplayer, record that lobby behaviour and run the same settings as a local skirmish for gameplay evidence.
+## Regression reference
 
-1. Note the selected civilisations and confirm that both human players see terrain and starting units and can move a villager.
-2. Hover a known 4,000 gold deposit and check that it reports 40,000. Verify its peers see the same quantity. Check a nearby tree or berry bush at the same time.
-3. Let both opposing AIs gather, build and train units. Check that combat is blocked during the treaty, the timer expires cleanly, teams are restored, and normal combat becomes possible. Record each player's usable cap and the 600 lobby maximum. Reaching 600 units can be tested independently if the game ends first.
-4. If the match fails, record its approximate time and capture each client’s first fatal SCAR stack, the `[Advanced Settings]` stage messages, and any later sync error. Collect `warnings.log`, the matching timestamped `LogFiles` folder including `scarlog.txt` if present, and that match’s `DataCRC*.txt` if generated.
-
-## Baseline smoke test
-
-1. Use the local package from the untouched `f86413b` checkout. Disable the published AGS for this run so the identical GUID cannot obscure which version is loaded. In **Mods → My Mods**, confirm the local orange wrench. Choose **Single Player → Skirmish Game → Game Setup → Change → Advanced Game Settings**.
-2. Choose a stock land map such as Dry Arabia. Add a standard AI opponent, keep all options at their defaults, and start as English. Expect normal starting stockpiles and units, housing, active AI, and usable victory objectives. Note any SCAR error. Repeat with a current variant and a current new civilisation. Try Nomad, Scattered, or a nondefault villager count to exercise the known blueprint table risk.
-3. Set maximum population to 600 and leave minimum population at zero. Use a high existing resource preset to speed up construction. Confirm houses increase usable capacity, then train past 200 toward the chosen maximum. Repeat with an AI opponent and a Mongol, Golden Horde, Vikings, or Scots player. Count an AI cap test only when the AI actually attempts to exceed the relevant threshold.
-4. Play a 3-minute treaty with teams, at least one AI on an opposing team and a human if available. Attempt to attack enemy players during the treaty. Watch the AI build and train units, then check that both opponents and teammates have the expected relationships at expiry and fighting resumes.
-5. Finish a match normally, and open each of the five AGS variants from the lobby. Check the corresponding RDO presets and confirm a basic match starts for each mode.
-
-## Expansion acceptance matrix
-
-Use the following in-game checks for coverage beyond the automated tests.
+Use a targeted follow-up from this matrix if the consolidated test points to a specific problem.
 
 | Area | Procedure and expected result |
 | --- | --- |
@@ -51,7 +44,7 @@ Use the following in-game checks for coverage beyond the automated tests.
 | Mongol and Golden Horde | Compare raw stone, unclaimed stone near an Ovoo, and Ovoo construction, income tick rate, remaining pool, depletion and exhaustion with the baseline. Check Golden Horde-specific source mechanics independently. Record any unavoidable change in lifespan before accepting the deposit implementation. |
 | Gathering and Game Rates | Measure collection before drop-off for food, wood, gold and stone, with no tech differences and fixed game speed. Test land villagers, shore fishing and boat fishing. Use Game Rates alone, Gathering alone and both (for example Game Rates 1.5×, Gathering 5×). Active gathering uses a 5× modifier with both selected. Separately measure carrying, trade, passive generation, military and economic production, construction, research, repair, movement, attack rate, and costs with only Gathering set. Verify economic handicap stacking and that military handicaps still behave as before. |
 | Combined setup | Combine non-default starting, deposit and gathering multipliers in a two-player game. Expect the starting balance, per-deposit quantity and measured harvest rate to follow their respective settings. Repeat with a representative optional tuning pack. |
-| Population and civilisations | Exercise every current playable civ as a human and as AI. Verify default cap and housing, an increased minimum and a 600 maximum. Include Mongols and Golden Horde without normal housing where applicable, Scots Tower Houses, and Vikings' population-affecting landmarks. Remove a house and check the cap. Exercise starts, upgrades and optional settings that use civilisation blueprints. |
+| Population and civilisations | Verify default cap and housing, an increased minimum and a 600 maximum. Include housing-free Mongols, Golden Horde houses, Scots Tower Houses, and Vikings' population-affecting landmarks. Remove a house and check the cap. Exercise starts, upgrades and optional settings that use civilisation blueprints. |
 | Treaty and diplomacy | Use a 2v2 match with human and AI players. Confirm the AI can build, train, gather and advance during the treaty. Test manual attack commands and diplomacy controls, then verify pre-treaty pairwise relations, vision policy, and ordinary combat at expiry. Check 90- and 120-minute objective timers and run each to expiry on the same game build. |
 | Save and restore | Where the client supports saves, save after partial depletion and before treaty expiry. Reload twice, then spawn a fresh resource entity. Check remaining quantities, player stockpiles, capped population, active modifiers and the treaty timer before and after. Confirm old nodes retain their remaining amounts and new nodes scale once. |
 | Large map and synchronisation | Run two-player multiplayer and an eight-slot match with land, naval and hybrid cases. Include a large map, active spawns, a 600 maximum, and high deposit and gathering multipliers. Give each client the same supported mod package and verify equal visible quantities, match progress, treaty restoration and no desync on either client. Compare stalls and log volume against baseline. |
