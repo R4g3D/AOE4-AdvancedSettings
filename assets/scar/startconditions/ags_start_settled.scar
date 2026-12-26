@@ -64,6 +64,7 @@ end
 -- Setup for customized settled spawn.
 function AGS_Settled_CreateSpawn()
 	for _, player in pairs(PLAYERS) do	
+		local player_civ = player.raceName
 		if player.raceName == AGS_CIV_MONGOL then
 			AGS_Settled_SpawnMovingTownCenter(player.id, player_civ)
 		else

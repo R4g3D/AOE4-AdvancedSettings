@@ -1157,11 +1157,40 @@ AGS_UPGRADE_TABLE = {
 ---------------------------------------------------------------------------------------------------
 
 function AGS_GetCivilizationEntity(player_civ, bp_type)
-	return BP_GetEntityBlueprint(AGS_ENTITY_TABLE[player_civ][bp_type])
+	local blueprints = AGS_ENTITY_TABLE[player_civ]
+	if blueprints and blueprints[bp_type] then
+		return BP_GetEntityBlueprint(blueprints[bp_type])
+	end
+	Cardinal_TypeToBlueprint_Init()
+	if Cardinal_TypeToBlueprint_GetCivData(player_civ) then
+		local entityTypes = {
+			[AGS_BP_TC] = "town_center_non_capital",
+			[AGS_BP_KEEP] = "scar_keep",
+			[AGS_BP_PALISADE] = "palisade_wall_section",
+			[AGS_BP_OUTPOST] = "scar_outpost",
+		}
+		return Cardinal_ConvertTypeToEntityBlueprint(entityTypes[bp_type] or bp_type, player_civ)
+	end
 end
 
 function AGS_GetCivilizationUnit(player_civ, bp_type)
-	return BP_GetSquadBlueprint(AGS_ENTITY_TABLE[player_civ][bp_type])
+	local blueprints = AGS_ENTITY_TABLE[player_civ]
+	if blueprints and blueprints[bp_type] then
+		return BP_GetSquadBlueprint(blueprints[bp_type])
+	end
+	Cardinal_TypeToBlueprint_Init()
+	if Cardinal_TypeToBlueprint_GetCivData(player_civ) then
+		return Cardinal_ConvertTypeToSquadBlueprint({bp_type, "scar_age1"}, player_civ)
+	end
+end
+
+function AGS_SetCivilizationEntityAvailability(player, bp_type, availability)
+	local blueprint = AGS_GetCivilizationEntity(player.raceName, bp_type)
+	if blueprint then
+		Player_SetEntityProductionAvailability(player.id, blueprint, availability)
+	else
+		AGS_Print("No blueprint for " .. player.raceName .. " / " .. bp_type)
+	end
 end
 
 function AGS_GetNeutralEntity(bp_type)
@@ -1186,6 +1215,10 @@ end
 
 -- Spawn entity and return it to caller.
 function AGS_SpawnEntity(player_id, egroup_name, bp_entity, position, position_offset, opt_do_rounding, opt_do_correction)
+	if not bp_entity then
+		AGS_Print("No entity blueprint for " .. egroup_name)
+		return
+	end
 	if position == nil then
 		position = Player_GetStartingPosition(player_id)	
 	end
@@ -1223,6 +1256,11 @@ function AGS_SpawnEntity(player_id, egroup_name, bp_entity, position, position_o
 end
 -- Spawn squad and return it to caller in squad group.
 function AGS_SpawnSquad(player_id, sgroup_name, bp_squad, position, position_offset, count)
+	local squad_group = SGroup_CreateIfNotFound(sgroup_name)
+	if not bp_squad then
+		AGS_Print("No squad blueprint for " .. sgroup_name)
+		return squad_group
+	end
 	if position == nil then
 		position = Player_GetStartingPosition(player_id)	
 	end
@@ -1238,7 +1276,6 @@ function AGS_SpawnSquad(player_id, sgroup_name, bp_squad, position, position_off
 	-- Spawn
 	-- This probably caused lot of issues, let's do simple method from now on.
 	-- local squad_group = Util_CreateSquads(player_id, sgroup_name, bp_squad, placement, nil, count, nil, false, rotation, nil, rotation, nil, nil, nil, nil, false)	
-	local squad_group = SGroup_CreateIfNotFound(sgroup_name)
 	UnitEntry_DeploySquads(player_id, squad_group, {{sbp = bp_squad, numSquads = count }}, placement)
 	Core_CallDelegateFunctions("UnitsSpawned", player_id, position, squad_group)
 	

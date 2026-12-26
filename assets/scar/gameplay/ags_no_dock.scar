@@ -33,6 +33,6 @@ end
 
 function AGS_NoDock_Lock()
 	for _, player in pairs(PLAYERS) do
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_DOCK), ITEM_REMOVED)
+		AGS_SetCivilizationEntityAvailability(player, AGS_BP_DOCK, ITEM_REMOVED)
 	end
 end

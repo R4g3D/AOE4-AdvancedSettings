@@ -109,6 +109,7 @@ function AGS_ColorMaintainer_RefreshSlots()
 end
 
 function AGS_ColorMaintainer_ForceColor(player, slot)
-	Game_SetPlayerSlotColour(player.id, slot)
-	Game_SetPlayerUISlotColour(player.id, slot)
+	if slot then
+		Game_SetPlayerColour(player.id, slot)
+	end
 end

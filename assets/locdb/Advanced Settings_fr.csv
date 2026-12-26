@@ -1,5 +1,5 @@
 ﻿ID,SourceText,TranslatedText
-1,Mod Title,Paramètres de Partie Avancés
+1,Mod Title,Advanced Settings
 2,"Extends Age of Empires 4 standard game mode with new options and truly gives you an ability to customize match settings.\n\nContains additional win conditions like score, classic king of the hill option, wonder rush and many more victory types. Provides new options such as different starts like nomad or fortified and many new options including treaty & diplomacy, age restrictions, handicap...\n\nHelp, feedback, bug reports and contribution to mode can be done at: \nhttps://github.com/search?q=AOE4-AdvancedGameSettings\nCommunity Translations:\n - Chinese\n - Czech\n -French\n","Étends le mode de jeu standard d'Age of Empires 4 avec de nouvelles options et vous donne vraiment la possibilité de personnaliser les paramètres. \n Contient des conditions de victoire supplémentaires comme le score, l'option classique du roi de la colline, la course aux merveilles et bien d'autres types de victoire. Fournit de nouvelles options telles que différents départs comme nomade ou fortifié et de nombreuses nouvelles options, y compris le traité et la diplomatie, les restrictions d'âge, le handicap...\n\nL'aide, les commentaires, les rapports de bogues et la contribution au mode peuvent être effectués à : \nhttps://github.com/search?q=AOE4-AdvancedGameSettings\nCommunity Traductions :\n - Chinese\n - Czech\n - Français\n"
 3,,"Les paramètres de jeu avancés vous offrent une variété d'options de match et de conditions de victoire pour personnaliser votre jeu et y jouer comme vous le souhaitez.\n\nL'aide, les commentaires, les rapports de bugs et la contribution au mode peuvent être effectués sur:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings"
 4,,Conditions de victoire
@@ -316,11 +316,11 @@
 315,,1.75x
 316,,Basculer les objectifs
 317,,Bascule entre Afficher les objectifs ou Les masquer temporairement.
-318,,Paramètres de Partie Avancés
+318,,Advanced Settings
 319,,Commentaires
 320,,Réglages de match
 321,,Version du mod:
-322,,Nomad AGS
+322,,Advanced Settings - Nomad
 323,,"Nomad est basé sur un autre mod nomade bien connu. Ceci est basé sur les paramètres de jeu avancés et, grâce à cela, il fournit de la diplomatie et quelques options qui restent fidèles à la nature nomade.\n\nL'aide, les commentaires, les rapports de bogues et la contribution au mode peuvent être effectués sur:\nhttps://github.com /search?q=AOE4-AdvancedGameSettings"
 324,,Construction de merveilles
 325,,Active la construction de merveilles sans besoin de conditions de victories liées aux merveilles.
@@ -359,7 +359,7 @@
 358,,Des trésors apparaîtront aléatoirement autour de la carte.
 359,,Bas
 360,,"Conquérir la majorité des cités-états pour assurer la victoire. Chaque joueur commence avec quelques moines et doit trouver et prendre le contrôle de la ville.\nLe choix de civilisation n'a aucun effet. La population est limitée à 150. L'équipe qui contrôle 75% des villes gagnera la partie. \n\nL'aide, les commentaires, les rapports de bogues et la contribution au mode peuvent être effectués sur:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings"
-361,,Guerre de cités-états
+361,,Advanced Settings - City States
 362,,Contrôler la majorité des villes.
 363,,Villes %1NAMEORNUMBER% 
 364,,%1PLAYER_NAME% à été assimilée
@@ -391,7 +391,23 @@
 390,,Capacité additionnelle pour les maisons.
 391,,Équilibre du tournoi
 392,,"Pour la liste complète des modifications, visitez le référentiel GitHub officiel."
-393,,Nomad Tournament AGS
+393,,Advanced Settings - Tournament Nomad
 394,,Version préconfigurée de Nomad pour The Nomadic Clash organisé par MrMerlin.
-395,,King of the Hill AGS
+395,,Advanced Settings - King of the Hill
 396,,"Fournit un moyen rapide de jouer à King of the Hill sur n'importe quelle carte.\n\nL'aide, les commentaires, les rapports de bogues et la contribution au mode peuvent être effectués sur:\nhttps://github.com/search?q=AOE4-Advanced Game Settings"
+397,,"Multiplicateur des ressources de départ"
+398,,"Multiplie les réserves de départ après application du préréglage choisi."
+399,,"Multiplicateur de vitesse de collecte"
+400,,"Modifie la collecte de nourriture, de bois, d’or et de pierre. Une valeur supérieure à 1x remplace l’effet des vitesses de jeu sur la collecte."
+401,,"Multiplicateur des gisements de ressources"
+402,,"Multiplie la quantité des ressources exploitables prises en charge sans accélérer leur collecte."
+403,,"1x (Par défaut)"
+404,,"2x"
+405,,"3x"
+406,,"5x"
+407,,"10x"
+408,,"20x"
+409,,"50x"
+410,,"100x"
+411,,"90 minutes"
+412,,"120 minutes"

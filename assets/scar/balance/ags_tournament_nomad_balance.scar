@@ -65,7 +65,7 @@ function AGS_TournamentNomadBalance_OnConstructionComplete(context)
 	end
 	-- We are looking only for landmarks.
 	if AGS_IsACapital(context.entity) then
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_OUTPOST), ITEM_DEFAULT)
+		AGS_SetCivilizationEntityAvailability(player, AGS_BP_OUTPOST, ITEM_DEFAULT)
 	end
 end
 
@@ -95,7 +95,7 @@ function AGS_TournamentNomadBalance_ApplyBalance()
 			AGS_TournamentNomadBalance_Nerf(player.id, "cost_ticks_modifier", 2, ebp)
 		end
 		-- Block outpost
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_OUTPOST), ITEM_LOCKED)
+		AGS_SetCivilizationEntityAvailability(player, AGS_BP_OUTPOST, ITEM_LOCKED)
 	end
 end
 -- Apply function.

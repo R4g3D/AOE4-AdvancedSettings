@@ -2,7 +2,7 @@
 <Mod xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.datacontract.org/2004/07/Essence.Editor.Modding">
 	<DataGenericPath>assets</DataGenericPath>
 	<DataIntermediatePath>cache</DataIntermediatePath>
-	<ID>64c5019a-145c-4e4d-a448-dbd3adeea61e</ID>
-	<LocDBPath>locdb\Advanced Game Settings.locdb</LocDBPath>
+	<ID>44cb5da6-a51e-4a2d-a2a8-70b16c7e4927</ID>
+	<LocDBPath>locdb\Advanced Settings.locdb</LocDBPath>
 	<Type>Extension</Type>
 </Mod>

@@ -33,6 +33,6 @@ end
 
 function AGS_EarlyMarket_Unlock()
 	for _, player in pairs(PLAYERS) do
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_MARKET), ITEM_UNLOCKED)
+		AGS_SetCivilizationEntityAvailability(player, AGS_BP_MARKET, ITEM_UNLOCKED)
 	end
 end

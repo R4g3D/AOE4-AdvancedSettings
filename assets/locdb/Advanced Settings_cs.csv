@@ -1,5 +1,5 @@
 ﻿ID,SourceText,TranslatedText
-1,Advanced Game Settings,Pokročilé nastavení hry
+1,Advanced Game Settings,Advanced Settings
 2,,Rozšiřuje standardní herní režim Age of Empires 4 o nové možnosti a skutečně vám dává možnost přizpůsobit si nastavení zápasu (např. diplomace
 3,,Pokročilé nastavení hry vám poskytuje řadu možností zápasů a výherních podmínek
 4,,Podmínky pro výhru
@@ -316,11 +316,11 @@
 315,,1.75-krát
 316,,Přepnout zobrazení cílů
 317,,Přepíná mezi zobrazením cílů nebo jejich dočasným skrytím.
-318,,Pokročilé nastavení hry
+318,,Advanced Settings
 319,,Zpětná vazba
 320,,Nastavení soubouju
 321,,Verze modu:
-322,,Nomád AGS
+322,,Advanced Settings - Nomad
 323,"Nomad is based on well known other nomad mod. This is based on Advanced Game Settings and due to that it provides diplomacy and few options that stays true to nomad nature.\n\nHelp, feedback, bug reports and contribution to mode can be done at:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings",Nomad je založen na dobře známém jiném nomádském modu. Toto je založeno na Pokročilých nastavení hry ako diplomacii a několik možností
 324,,Konstrukce div světa
 325,,Umožňuje konstrukci divu světa bez podmínky div světa nebo podmínky dobytí s vybraným dobytí divu světa.
@@ -359,7 +359,7 @@
 358,,Na mapě se náhodně objeví poklady.
 359,,Nízký
 360,,Dobýt většinu městských států a zajistit si vítězství. Každý hráč začíná s několika mnichy a musí najít a převzít město.\nVýběr civilizace nemá žádný vliv. Počet obyvatel je omezen na 150. Hru vyhraje tým
-361,,Války městských států
+361,,Advanced Settings - City States
 362,,Ovládejte většinu měst
 363,,Město %1NAMEORNUMBER%
 364,,%1PLAYER_NAME% byl asimilován
@@ -391,7 +391,23 @@
 390,Additional population capacity for houses.,Další populace pro domy.
 391,,Turnajová rovnost
 392,,Úplný seznam změn k dispozici na oficiálním úložišti modu na GitHube.
-393,,Nomádský turnaj AGS
+393,,Advanced Settings - Tournament Nomad
 394,,Předkonfigurovaná verze Nomád pro The Nomadic Clash turnaj organizován MrMerlin.
-395,King of the Hill AGS,Král Kopce AGS
+395,King of the Hill AGS,Advanced Settings - King of the Hill
 396,"Provides quick way to play King of the Hill on any map.\n\nHelp, feedback, bug reports and contribution to mode can be done at:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings","Poskytuje rychlý způsob, jak hrát Král Kopce na jakékoli mapě.\n\nNápovědu, zpětnou vazbu, hlášení chyb a příspěvek k režimu lze provést na:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings"
+397,,"Násobitel počátečních zdrojů"
+398,,"Vynásobí počáteční zásoby po použití vybraného přednastavení."
+399,,"Násobitel rychlosti sběru"
+400,,"Mění rychlost sběru jídla, dřeva, zlata a kamene. Hodnota nad 1x nahradí vliv rychlosti hry na sběr."
+401,,"Násobitel množství v ložiscích"
+402,,"Vynásobí množství surovin v podporovaných zdrojích bez zrychlení sběru."
+403,,"1x (Výchozí)"
+404,,"2x"
+405,,"3x"
+406,,"5x"
+407,,"10x"
+408,,"20x"
+409,,"50x"
+410,,"100x"
+411,,"90 minut"
+412,,"120 minut"

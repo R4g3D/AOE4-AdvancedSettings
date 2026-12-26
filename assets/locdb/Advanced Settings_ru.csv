@@ -1,5 +1,5 @@
 ﻿ID,SourceText,TranslatedText
-1,,Расширенные настроики игры
+1,,Advanced Settings
 2,,Расширяет стандартный игровой режим Age of Empires 4 новыми параметрами и действительно дает вам возможность настраивать параметры матча.\n\nСодержит дополнительные условия победы. Различные старты такие как кочевник. И даже договор и дипломатия...\n\nПомощь отзывы отчеты об ошибках и дополнения к режиму можно сделать по адресу: \nhttps://github.com/search?q=AOE4-AdvancedGameSettings\n\Перевод подготовил https://github.com/w3k5
 3,,AРасширенные настройки игры предоставляют вам различные варианты матчей и условия победы чтобы настроить свою игру и играть в нее так как вы хотите.\n\nПомощь отзывы отчеты об ошибках и дополнения к режиму можно сделать по адресу:\nhttps://github .com/search?q=AOE4-Расширенные настройки игры
 4,,Условия победы
@@ -316,11 +316,11 @@
 315,,1.75x
 316,,Переключить цели
 317,,Переключение между отображением целеи и их временным скрытием.
-318,,Расширенные настроики игры
+318,,Advanced Settings
 319,,Отзывы
 320,,Настроики матча
 321,,Версия мода:
-322,,Mod Title,,AGS Nomad
+322,,Mod Title,,Advanced Settings - Nomad
 323,,Mod Gamemode Description,,"AGS Nomad is alternative version to well known nomad that provides diplomacy and few options that stays true to nomad nature.\n\nHelp, feedback, bug reports and contribution to mode can be done at:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings"
 324,,Wonder Construction
 325,,Enables Wonder construction without Wonder win condition or Conquest win condition with Conquest Wonder selected.
@@ -359,7 +359,7 @@
 358,,Few treasures will appear randomly around the map.
 359,,Low
 360,,Conquer majority of city-states to ensure victory. Each players starts with few monks and has to find and takeover city.\n\n Civilization choice has no effect. Population is limited to 150. Team that controls 75% of cities will win the game.
-361,,City-State Wars
+361,,Advanced Settings - City States
 362,,Control majority of cities
 363,,City %1NAMEORNUMBER% 
 364,,%1PLAYER_NAME% was assimilated
@@ -381,3 +381,21 @@
 380,,Liberating City-State
 381,,Ally liberating City-State
 382,,Enemy liberating City-State
+395,,Advanced Settings - King of the Hill
+393,,Advanced Settings - Tournament Nomad
+397,,"Множитель стартовых ресурсов"
+398,,"Умножает стартовые запасы после применения выбранного набора ресурсов."
+399,,"Множитель скорости добычи"
+400,,"Меняет скорость добычи пищи, дерева, золота и камня. Значение выше 1x заменяет влияние общей настройки скоростей на добычу."
+401,,"Множитель запасов в источниках ресурсов"
+402,,"Увеличивает запасы в поддерживаемых источниках без ускорения добычи."
+403,,"1x (По умолчанию)"
+404,,"2x"
+405,,"3x"
+406,,"5x"
+407,,"10x"
+408,,"20x"
+409,,"50x"
+410,,"100x"
+411,,"90 минут"
+412,,"120 минут"

@@ -47,7 +47,11 @@ function AGS_StartingKing_Create()
 end
 
 function AGS_StartingKing_Empower(sid, player)
-	local ebp_king = AGS_GetCivilizationEntity(player.raceName, AGS_BP_KING)
+	local king = Squad_GetFirstEntity(sid)
+	if not king then
+		return
+	end
+	local ebp_king = Entity_GetBlueprint(king)
 	local AGS_StartingKing_Buff = function(modifier, value)
 		Modifier_ApplyToPlayer(Modifier_Create(MAT_EntityType, modifier, MUT_Addition, false, value, ebp_king), player.id, 0.0)
 	end

@@ -75,7 +75,7 @@ Write-Host "Built $($package.FullName)"
 Write-Host "Burn log $log"
 
 if ($Install) {
-    $destination = New-Item -Path $LocalModsDirectory -ItemType Directory -Force
+    $destination = New-Item -Path (Join-Path $LocalModsDirectory $project.BaseName) -ItemType Directory -Force
     $installed = Join-Path $destination.FullName $package.Name
     Copy-Item -LiteralPath $package.FullName -Destination $installed -Force
     Write-Host "Installed $installed"

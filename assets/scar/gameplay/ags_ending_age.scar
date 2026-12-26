@@ -55,6 +55,11 @@ end
 
 function AGS_EndingAge_SetMaximumAge(player, max_age)
 	local prefix = AGS_CIV_PREFIXES[player.raceName]
+	if not prefix then
+		Player_SetStateModelInt(player.id, "player_max_age", max_age)
+		AGS_Print("No legacy age-menu prefix for " .. player.raceName)
+		return
+	end
 	
 	if prefix == "ott_" then
 		prefix = "sul_"

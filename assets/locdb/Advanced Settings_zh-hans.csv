@@ -1,5 +1,5 @@
 ﻿ID,SourceText,TranslatedText
-1,Advanced Game Settings,高级游戏设置
+1,Advanced Game Settings,Advanced Settings
 2,,通过更多选项扩展《帝国时代 4》的游戏模式，真正让您能够自定义比赛设置。\n\n额外获胜条件和不同开局，例如游牧、条约和外交...\n\n帮助、反馈、错误报告和对模式的贡献可前往：\nhttps://github.com/search?q=AOE4-AdvancedGameSettings
 3,,高级游戏设置提供多种比赛选项和获胜条件，以自定义您的游戏并如您所愿进行。\n\n源代码、反馈、错误报告和对模式的贡献可前往：\nhttps://github.com/Woprok/AOE4-AdvancedGameSettings
 4,,获胜条件
@@ -316,11 +316,11 @@
 315,,1.75x
 316,,切换目标
 317,,在显示目标或暂时隐藏目标之间切换
-318,,高级游戏设置
+318,,Advanced Settings
 319,,反馈
 320,,比赛设置
 321,,Mod 版本：
-322,,AGS游牧
+322,,Advanced Settings - Nomad
 323,,AGS游牧就是著名的游牧玩法，加了一些外交和一小部分选项但仍然保持游牧玩法本质。\n\n帮助、反馈、错误报告和对模式的贡献可前往：\nhttps://github.com/search?q=AOE4-AdvancedGameSettings
 324,,奇观建造
 325,,即使没有开启奇观胜利或者征服胜利仍然可以建造奇观。
@@ -359,7 +359,7 @@
 358,,少量宝藏会随机出现在地图上。
 359,,少量
 360,,征服大部分城邦以确保胜利。每个玩家从几个僧侣开始，必须找到并接管城市。\n文明选择没有影响。人口限制为 150 人。 控制 75% 城市的队伍将赢得比赛
-361,,城邦战争
+361,,Advanced Settings - City States
 362,,控制大部分城市
 363,,城市 %1NAMEORNUMBER%
 364,,%1PLAYER_NAME%被同化
@@ -391,7 +391,23 @@
 390,,为房屋增加额外的人口容量
 391,,锦标赛余额
 392,,有关更改的完整列表，请访问官方 GitHub 存储库
-393,,游牧 比赛 AGS
+393,,Advanced Settings - Tournament Nomad
 394,,由 MrMerlin 为 The Nomadic Clash 组织的 游牧 预配置版本。
-395,King of the Hill AGS,山丘之王 AGS
+395,King of the Hill AGS,Advanced Settings - King of the Hill
 396,"Provides quick way to play King of the Hill on any map.\n\nHelp, feedback, bug reports and contribution to mode can be done at:\nhttps://github.com/search?q=AOE4-AdvancedGameSettings",提供在任何地图上玩山丘之王的快捷方式。\n\n源代码、反馈、错误报告和对模式的贡献可前往：\nhttps://github.com/Woprok/AOE4-AdvancedGameSettings
+397,,"初始资源倍率"
+398,,"应用所选的初始资源预设后，按倍率调整开局库存。"
+399,,"资源采集速度倍率"
+400,,"调整食物、木材、黄金和石料的主动采集速度。高于 1x 时，取代游戏速率对采集的影响。"
+401,,"资源点储量倍率"
+402,,"按倍率调整支持的可采集资源点储量，采集速度保持不变。"
+403,,"1x (默认)"
+404,,"2x"
+405,,"3x"
+406,,"5x"
+407,,"10x"
+408,,"20x"
+409,,"50x"
+410,,"100x"
+411,,"90 分钟"
+412,,"120 分钟"

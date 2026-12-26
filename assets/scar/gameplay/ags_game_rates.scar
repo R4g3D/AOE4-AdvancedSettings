@@ -18,7 +18,7 @@ Core_RegisterModule(AGS_GAME_RATES_MODULE)
 
 function AGS_GameRates_UpdateModuleSettings()
 	AGS_Print("AGS_GameRates_UpdateModuleSettings")
-	if AGS_GLOBAL_SETTINGS.GameRates == 1.00 then
+	if AGS_GLOBAL_SETTINGS.GameRates == 1 and AGS_GLOBAL_SETTINGS.ResourceGatheringMultiplier == 1 then
 		Core_UnregisterModule(AGS_GAME_RATES_MODULE)
 	end
 end
@@ -34,17 +34,26 @@ end
 ---------------------------------------------------------------------------------------------------
 
 function AGS_GameRates_ApplyBonus(bps)
+	local gameRate = AGS_GLOBAL_SETTINGS.GameRates
+	local gatherRate = AGS_GLOBAL_SETTINGS.ResourceGatheringMultiplier
+	if gatherRate == 1 then
+		gatherRate = gameRate
+	end
 	for _, ebp in pairs(bps) do 
 		if AGS_GAME_RATES_MODIFIERS[ebp.PropertyBagGroupID] == nil then
 			AGS_GAME_RATES_MODIFIERS[ebp.PropertyBagGroupID] = true
-			for _, player in pairs(PLAYERS) do	
-				AGS_GameRates_ApplyModifier(player.id, ebp, "production_speed_modifier", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_food", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_wood", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_gold", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_stone", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "construction_rate", AGS_GLOBAL_SETTINGS.GameRates)
-				AGS_GameRates_ApplyModifier(player.id, ebp, "repair_rate_modifier", AGS_GLOBAL_SETTINGS.GameRates)
+			for _, player in pairs(PLAYERS) do
+				if gameRate ~= 1 then
+					AGS_GameRates_ApplyModifier(player.id, ebp, "production_speed_modifier", gameRate)
+					AGS_GameRates_ApplyModifier(player.id, ebp, "construction_rate", gameRate)
+					AGS_GameRates_ApplyModifier(player.id, ebp, "repair_rate_modifier", gameRate)
+				end
+				if gatherRate ~= 1 then
+					AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_food", gatherRate)
+					AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_wood", gatherRate)
+					AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_gold", gatherRate)
+					AGS_GameRates_ApplyModifier(player.id, ebp, "resource_entity_harvest_rate_stone", gatherRate)
+				end
 			end
 		end
 	end
@@ -52,4 +61,4 @@ end
 -- Apply function.
 function AGS_GameRates_ApplyModifier(player_id, modifier_ebp, modifier_type, modifier_value)
 	Modifier_ApplyToPlayer(Modifier_Create(MAT_EntityType, modifier_type, MUT_Multiplication, false, modifier_value, modifier_ebp), player_id, 0.0)
-end	
+end

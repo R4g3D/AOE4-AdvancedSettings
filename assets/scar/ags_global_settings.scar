@@ -136,6 +136,9 @@ AGS_GLOBAL_SETTINGS = {
 	EndingAge = AGS_GS_AGE_LATE_IMPERIAL,
 	TechnologyAge = AGS_GS_AGE_NONE,
 	StartingResources = AGS_GS_RESOURCES_NORMAL,
+	StartingResourcesMultiplier = 1,
+	ResourceGatheringMultiplier = 1,
+	ResourceDepositMultiplier = 1,
 	RevealFowOnElimination = true,
 	
 	ScoreVisibility = false,
@@ -389,9 +392,26 @@ function AGS_GlobalSettings_DefineGameSettings(category)
 	if category.option_game_setting_starting_resources then
 		AGS_GlobalSettings_SetStartingResources(category.option_game_setting_starting_resources)
 	end
+	AGS_GLOBAL_SETTINGS.StartingResourcesMultiplier = AGS_GlobalSettings_GetResourceMultiplier(
+		category.option_game_setting_starting_resources_multiplier)
+	AGS_GLOBAL_SETTINGS.ResourceGatheringMultiplier = AGS_GlobalSettings_GetResourceMultiplier(
+		category.option_game_setting_resource_gathering_multiplier)
+	AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier = AGS_GlobalSettings_GetResourceMultiplier(
+		category.option_game_setting_resource_deposit_multiplier)
 	if category.option_game_setting_reveal_fow_on_elimination ~= nil then
 		AGS_GLOBAL_SETTINGS.RevealFowOnElimination = category.option_game_setting_reveal_fow_on_elimination
 	end
+end
+
+function AGS_GlobalSettings_GetResourceMultiplier(setting)
+	if setting and setting.enum_items and setting.enum_value ~= nil then
+		for _, multiplier in ipairs({1, 2, 3, 5, 10, 20, 50, 100}) do
+			if setting.enum_items["multiplier_" .. multiplier] == setting.enum_value then
+				return multiplier
+			end
+		end
+	end
+	return 1
 end
 
 function AGS_GlobalSettings_DefineMatchSettings(category)
@@ -611,6 +631,10 @@ function AGS_GlobalSettings_SetTreatyTimer(treaty)
 		AGS_GLOBAL_SETTINGS.TreatySettings.Timer = 55
 	elseif treaty.enum_value == treaty.enum_items.treaty_60 then
 		AGS_GLOBAL_SETTINGS.TreatySettings.Timer = 60
+	elseif treaty.enum_value == treaty.enum_items.treaty_90 then
+		AGS_GLOBAL_SETTINGS.TreatySettings.Timer = 90
+	elseif treaty.enum_value == treaty.enum_items.treaty_120 then
+		AGS_GLOBAL_SETTINGS.TreatySettings.Timer = 120
 	end
 end
 

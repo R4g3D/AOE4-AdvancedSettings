@@ -1,0 +1,99 @@
+local MODULE = "AGS_ResourceDeposits"
+local SCAN_GROUP = "eg_ags_resource_deposits"
+
+Core_RegisterModule(MODULE)
+
+function AGS_ResourceDeposits_UpdateModuleSettings()
+	if AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier == 1 then
+		Core_UnregisterModule(MODULE)
+	end
+end
+
+local function ScaleDeposit(entity)
+	if not AGS_RESOURCE_DEPOSITS_SCALED then
+		return false
+	end
+	if not Entity_IsOfType(entity, "resource") and not Entity_IsOfType(entity, "animal_gatherable") then
+		return false
+	end
+	if Entity_IsOfType(entity, "ovoo") or Entity_IsOfType(entity, "resource_pickup") then
+		return false
+	end
+
+	local id = Entity_GetID(entity)
+	if AGS_RESOURCE_DEPOSITS_SCALED[id] then
+		return false
+	end
+	local amount = Entity_GetRemainingResourceDepositAmount(entity)
+	if not amount or amount <= 0 then
+		return false
+	end
+
+	-- Mark first in case the setter triggers an event synchronously.
+	AGS_RESOURCE_DEPOSITS_SCALED[id] = true
+	Entity_SetRemainingResourceDepositAmount(entity, amount * AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier)
+	return true
+end
+
+function AGS_ResourceDeposits_OnSpawn(context)
+	if context and context.entity then
+		ScaleDeposit(context.entity)
+	end
+end
+
+function AGS_ResourceDeposits_OnEnabled(context)
+	if context and context.entity then
+		ScaleDeposit(context.entity)
+	end
+end
+
+function AGS_ResourceDeposits_OnAnimalKilled(context)
+	local entity = context and context.victim
+	if entity and Entity_IsOfType(entity, "animal_gatherable") then
+		ScaleDeposit(entity)
+	end
+end
+
+local function RegisterEvents()
+	if not Rule_Exists(AGS_ResourceDeposits_OnSpawn) then
+		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnSpawn, GE_EntitySpawn)
+	end
+	if not Rule_Exists(AGS_ResourceDeposits_OnEnabled) then
+		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnEnabled, GE_ResourceEnabled)
+	end
+	if not Rule_Exists(AGS_ResourceDeposits_OnAnimalKilled) then
+		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnAnimalKilled, GE_EntityKilled)
+	end
+end
+
+function AGS_ResourceDeposits_OnPlay()
+	-- Keep this simulation state for restore. A transfer of ownership keeps the same entity ID.
+	AGS_RESOURCE_DEPOSITS_SCALED = {}
+	RegisterEvents()
+	local group = EGroup_Create(SCAN_GROUP)
+	World_GetAllEntities(group)
+	local scaled = 0
+	EGroup_ForEach(group, function(_, _, entity)
+		if ScaleDeposit(entity) then
+			scaled = scaled + 1
+		end
+		return false
+	end)
+	EGroup_Destroy(group)
+	AGS_Print("AGS_ResourceDeposits_OnPlay", { Multiplier = AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier, Deposits = scaled })
+end
+
+function AGS_ResourceDeposits_OnGameRestore()
+	-- Return to event processing without rescaling existing deposits.
+	if AGS_RESOURCE_DEPOSITS_SCALED then
+		RegisterEvents()
+	else
+		AGS_Print("AGS_ResourceDeposits_OnGameRestore: deposit history unavailable")
+	end
+end
+
+function AGS_ResourceDeposits_OnGameOver()
+	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnSpawn)
+	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnEnabled)
+	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnAnimalKilled)
+end

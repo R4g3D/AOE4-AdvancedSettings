@@ -40,14 +40,14 @@ end
 
 function AGS_TownCenterRestrictions_RestrictNormal()
 	for _, player in pairs(PLAYERS) do
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_TC), ITEM_REMOVED)
+		AGS_SetCivilizationEntityAvailability(player, AGS_BP_TC, ITEM_REMOVED)
 	end
 end
 
 function AGS_TownCenterRestrictions_RestrictLandmarks()
 	for _, player in pairs(PLAYERS) do
 		if player.raceName == AGS_CIV_ENGLISH or player.raceName == AGS_CIV_HRE then
-			Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_TC_LANDMARK), ITEM_REMOVED)
+			AGS_SetCivilizationEntityAvailability(player, AGS_BP_TC_LANDMARK, ITEM_REMOVED)
 		end
 	end
 end
