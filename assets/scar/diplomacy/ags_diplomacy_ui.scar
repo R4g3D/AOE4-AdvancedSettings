@@ -954,6 +954,9 @@ function Diplomacy_CreateDataContext()
 	
 	-- Add local player to data context first so it appears at the top of the list. 
 	local player_local = Core_GetPlayersTableEntry(Game_GetLocalPlayer())	
+	if not player_local then
+		return
+	end
 	table.insert(_diplomacy.data_context.players, CreatePlayerDataContext(player_local))
 	
 	for _, player in pairs(PLAYERS) do		

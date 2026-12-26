@@ -8,113 +8,46 @@
 ---------------------------------------------------------------------------------------------------
 
 AGS_ENDING_AGE_MODULE = "AGS_EndingAge"
-AGS_ENDING_AGE_ABB_EW_DARK = BP_GetUpgradeBlueprint("upgrade_add_culture_wing")
-AGS_ENDING_AGE_ABB_MW_DARK = BP_GetUpgradeBlueprint("upgrade_add_economy_wing")
-AGS_ENDING_AGE_ABB_CW_DARK = BP_GetUpgradeBlueprint("upgrade_add_military_wing")
-AGS_ENDING_AGE_ABB_TW_DARK = BP_GetUpgradeBlueprint("upgrade_add_trade_wing")
-AGS_ENDING_AGE_ABB_EW_FEUDAL = BP_GetUpgradeBlueprint("upgrade_add_culture_wing_feudal")
-AGS_ENDING_AGE_ABB_MW_FEUDAL = BP_GetUpgradeBlueprint("upgrade_add_economy_wing_feudal")
-AGS_ENDING_AGE_ABB_CW_FEUDAL = BP_GetUpgradeBlueprint("upgrade_add_military_wing_feudal")
-AGS_ENDING_AGE_ABB_TW_FEUDAL = BP_GetUpgradeBlueprint("upgrade_add_trade_wing_feudal")
-AGS_ENDING_AGE_ABB_EW_CASTLE = BP_GetUpgradeBlueprint("upgrade_add_culture_wing_castle")
-AGS_ENDING_AGE_ABB_MW_CASTLE = BP_GetUpgradeBlueprint("upgrade_add_economy_wing_castle")
-AGS_ENDING_AGE_ABB_CW_CASTLE = BP_GetUpgradeBlueprint("upgrade_add_military_wing_castle")
-AGS_ENDING_AGE_ABB_TW_CASTLE = BP_GetUpgradeBlueprint("upgrade_add_trade_wing_castle")
-AGS_ENDING_AGE_ABB_EW_IMPERIAL = BP_GetUpgradeBlueprint("upgrade_add_culture_wing_imperial")
-AGS_ENDING_AGE_ABB_MW_IMPERIAL = BP_GetUpgradeBlueprint("upgrade_add_economy_wing_imperial")
-AGS_ENDING_AGE_ABB_CW_IMPERIAL = BP_GetUpgradeBlueprint("upgrade_add_military_wing_imperial")
-AGS_ENDING_AGE_ABB_TW_IMPERIAL = BP_GetUpgradeBlueprint("upgrade_add_trade_wing_imperial")
-
----------------------------------------------------------------------------------------------------
--- Delegates:
----------------------------------------------------------------------------------------------------
-
-Core_RegisterModule(AGS_ENDING_AGE_MODULE)	
+Core_RegisterModule(AGS_ENDING_AGE_MODULE)
 
 function AGS_EndingAge_UpdateModuleSettings()
-	AGS_Print("AGS_EndingAge_UpdateModuleSettings")
 	if AGS_GLOBAL_SETTINGS.EndingAge == AGS_GS_AGE_LATE_IMPERIAL then
 		Core_UnregisterModule(AGS_ENDING_AGE_MODULE)
 	end
 end
 
 function AGS_EndingAge_PresetFinalize()
-	AGS_Print("AGS_EndingAge_PresetFinalize")
-	AGS_EndingAge_LockAgeUps()
-end
-
----------------------------------------------------------------------------------------------------
--- Functions:
----------------------------------------------------------------------------------------------------
-
-function AGS_EndingAge_LockAgeUps()
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		AGS_EndingAge_SetMaximumAge(player, AGS_GLOBAL_SETTINGS.EndingAge)
 	end
 end
 
 function AGS_EndingAge_SetMaximumAge(player, max_age)
-	local prefix = AGS_CIV_PREFIXES[player.raceName]
-	if not prefix then
-		Player_SetStateModelInt(player.id, "player_max_age", max_age)
-		AGS_Print("No legacy age-menu prefix for " .. player.raceName)
+	Player_SetStateModelInt(player.id, "player_max_age", max_age)
+	local civilisation = AGS_CIVILISATIONS[player.raceName]
+	if not civilisation then
+		AGS_Log("Age progression items unavailable for " .. tostring(player.raceName))
 		return
 	end
-	
-	if prefix == "ott_" then
-		prefix = "sul_"
-		-- This is here due to ottomans not having their own, but they are using other civ
-		-- for now it looks like it's delhi menu that is used.
-		AGS_Print(prefix)
-	end
-	
-	if player.raceName == AGS_CIV_ABBASID then
-		AGS_EndingAge_RemoveAgeTechnology(player, prefix, max_age)
-	else
-		if max_age < AGS_GS_AGE_FEUDAL then 
-			-- This is commented due to TC availability for nomad...
-			--Player_SetConstructionMenuAvailability(player.id, prefix.."age2", ITEM_REMOVED)
-			Player_SetConstructionMenuAvailability(player.id, prefix.."age1_wonders", ITEM_REMOVED)
-		end
-		if max_age < AGS_GS_AGE_CASTLE then 
-			Player_SetConstructionMenuAvailability(player.id, prefix.."age3", ITEM_REMOVED)
-			Player_SetConstructionMenuAvailability(player.id, prefix.."age2_wonders", ITEM_REMOVED)
-		end
-		if max_age < AGS_GS_AGE_IMPERIAL then 
-			Player_SetConstructionMenuAvailability(player.id, prefix.."age4", ITEM_REMOVED)
-			Player_SetConstructionMenuAvailability(player.id, prefix.."age3_wonders", ITEM_REMOVED)
-		end
-	end
-	
-	Player_SetStateModelInt(player.id, "player_max_age", AGS_GLOBAL_SETTINGS.EndingAge)
-end
 
-function AGS_EndingAge_RemoveAgeTechnology(player, prefix, final_age)
-	if final_age <= AGS_GS_AGE_DARK then
-		Player_SetEntityProductionAvailability(player.id, AGS_GetCivilizationEntity(player.raceName, AGS_BP_HOW), ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_EW_DARK, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_MW_DARK, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_CW_DARK, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_TW_DARK, ITEM_REMOVED)
-	end
-	if final_age <= AGS_GS_AGE_FEUDAL then
-		Player_SetConstructionMenuAvailability(player.id, prefix.."age3", ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_EW_FEUDAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_MW_FEUDAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_CW_FEUDAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_TW_FEUDAL, ITEM_REMOVED)
-	end
-	if final_age <= AGS_GS_AGE_CASTLE then
-		Player_SetConstructionMenuAvailability(player.id, prefix.."age4", ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_EW_CASTLE, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_MW_CASTLE, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_CW_CASTLE, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_TW_CASTLE, ITEM_REMOVED)
-	end
-	if final_age <= AGS_GS_AGE_IMPERIAL then
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_EW_IMPERIAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_MW_IMPERIAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_CW_IMPERIAL, ITEM_REMOVED)
-		Player_SetUpgradeAvailability(player.id, AGS_ENDING_AGE_ABB_TW_IMPERIAL, ITEM_REMOVED)
+	-- Age progression items are grouped by the age in which they are offered.
+	-- Lock those that would lead beyond the requested age and keep other construction available.
+	for age = max_age, AGS_GS_AGE_IMPERIAL do
+		local buildings = civilisation.ageBuildings and civilisation.ageBuildings[age]
+		for _, name in ipairs(buildings or {}) do
+			local blueprint = BP_GetEntityBlueprint(name)
+			if blueprint then
+				Player_SetEntityProductionAvailability(player.id, blueprint, ITEM_REMOVED)
+			else
+				AGS_Log("Age landmark blueprint unavailable, " .. name)
+			end
+		end
+		local upgrades = civilisation.ageUpgrades and civilisation.ageUpgrades[age]
+		for _, name in ipairs(upgrades or {}) do
+			local blueprint = AGS_GetUpgradeBlueprint(name)
+			if blueprint then
+				Player_SetUpgradeAvailability(player.id, blueprint, ITEM_REMOVED)
+			end
+		end
 	end
 end

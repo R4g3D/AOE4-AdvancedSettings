@@ -36,6 +36,11 @@ function AGS_Cardinal_OnGameSetup()
 	AGS_Log("Build " .. AGS_GLOBAL_SETTINGS_BUILD .. ", multiplayer " .. tostring(World_IsMultiplayerGame()))
 	RunPhase("SetupSettings", options)
 	RunPhase("AdjustSettings")
+	AGS_Log("Settings population " .. AGS_GLOBAL_SETTINGS.MinimumPopulation .. "/" .. AGS_GLOBAL_SETTINGS.MaximumPopulation
+		.. ", stockpile " .. AGS_GLOBAL_SETTINGS.StartingResourcesMultiplier .. "x"
+		.. ", gathering " .. AGS_GLOBAL_SETTINGS.ResourceGatheringMultiplier .. "x"
+		.. ", deposits " .. AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier .. "x"
+		.. ", treaty " .. AGS_GLOBAL_SETTINGS.TreatySettings.Timer .. " min")
 	AGS_Print(AGS_GLOBAL_SETTINGS)
 	RunPhase("UpdateModuleSettings")
 end
@@ -43,9 +48,12 @@ end
 function AGS_Cardinal_OnInit()
 	AGS_Print("AGS_Cardinal_OnInit")
 	UI_AllTerritoryHide()
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		AGS_Log("Player " .. tostring(player.slotIndex) .. ", civilisation " .. tostring(player.raceName)
 			.. ", human " .. tostring(Player_IsHuman(player.id)))
+		if not AGS_CIVILISATIONS[player.raceName] then
+			AGS_Log("No playable civilisation profile for " .. tostring(player.raceName))
+		end
 	end
 	RunPhase("EarlyInitializations")
 end

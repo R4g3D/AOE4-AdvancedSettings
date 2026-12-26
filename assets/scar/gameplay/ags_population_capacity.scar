@@ -39,30 +39,45 @@ end
 ---------------------------------------------------------------------------------------------------
 
 function AGS_PopulationCapacity_Change()
-	for _, player in pairs(PLAYERS) do		
-		AGS_PopulationCapacity_ApplyMaxCapPopulation(player, AGS_GLOBAL_SETTINGS.MaximumPopulation)
-		AGS_PopulationCapacity_SetMinPopulation(player, AGS_GLOBAL_SETTINGS.MinimumPopulation) 
+	local maximum = AGS_GLOBAL_SETTINGS.MaximumPopulation
+	local minimum = AGS_GLOBAL_SETTINGS.MinimumPopulation
+	for _, player in ipairs(PLAYERS) do
+		if not player.AGS_PopulationConfigured then
+			local base = Player_GetMaxPopulationCapOverride(player.id, CT_Personnel)
+			local current = Player_GetCurrentPopulationCap(player.id, CT_Personnel)
+			local maximumDelta = maximum - base
+			local capacityDelta = AGS_PopulationCapacity_GetAllowance(player.raceName, current, minimum, maximum)
+			AGS_PopulationCapacity_ApplyMaxCapPopulation(player, maximumDelta)
+			AGS_PopulationCapacity_ApplyMinPopulation(player, capacityDelta)
+			player.AGS_PopulationConfigured = true
+			AGS_Log("Population slot " .. player.slotIndex .. " base " .. base .. ", initial " .. current
+				.. ", target maximum " .. maximum .. ", capacity adjustment " .. capacityDelta)
+		end
 	end
 end
 
-function AGS_PopulationCapacity_SetMinPopulation(player, pop_size)
-	local value = pop_size
-	-- Mongols receive always maximum to maintain their unique bonus.
-	if player.raceName == AGS_CIV_MONGOL then
+function AGS_PopulationCapacity_GetAllowance(race, current, minimum, maximum)
+	-- The original Mongols start at full capacity without houses. Golden Horde has housing.
+	local civilisation = AGS_CIVILISATIONS[race]
+	if civilisation and civilisation.housingFree then
+		local target = maximum
 		if AGS_GLOBAL_SETTINGS.MinimumPopulationReset then
-			value = value - 200			
-		else
-			value = AGS_GLOBAL_SETTINGS.MaximumPopulation - 200
-		end		
+			target = minimum
+		end
+		return target - current
 	end
-	AGS_PopulationCapacity_ApplyMinPopulation(player, value)	
+	-- Preserve the legacy free housing allowance, plus the civilisation's own housing.
+	return minimum
 end
 
-function AGS_PopulationCapacity_ApplyMinPopulation(player, pop_size)
-	Modifier_ApplyToPlayer(Modifier_Create(MAT_Player, "personnel_cap_player_modifier", MUT_Addition, false, pop_size, ""), player.id, 0)
+function AGS_PopulationCapacity_ApplyMinPopulation(player, delta)
+	if delta ~= 0 then
+		Modifier_ApplyToPlayer(Modifier_Create(MAT_Player, "personnel_cap_player_modifier", MUT_Addition, false, delta, ""), player.id, 0)
+	end
 end
 
-function AGS_PopulationCapacity_ApplyMaxCapPopulation(player, pop_size)
-	local value = - (200 - pop_size)
-	Modifier_ApplyToPlayer(Modifier_Create(MAT_Player, "max_personnel_cap_player_modifier", MUT_Addition, false, value, ""), player.id, 0)
+function AGS_PopulationCapacity_ApplyMaxCapPopulation(player, delta)
+	if delta ~= 0 then
+		Modifier_ApplyToPlayer(Modifier_Create(MAT_Player, "max_personnel_cap_player_modifier", MUT_Addition, false, delta, ""), player.id, 0)
+	end
 end

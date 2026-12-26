@@ -34,11 +34,20 @@ end
 
 function AGS_Treaty_OnPlay()
 	AGS_Print("AGS_Treaty_OnPlay")
+	if Timer_Exists(AGS_TREATY_TIMER) then
+		return
+	end
 	AGS_Treaty_StartPeace()
 	AGS_Treaty_CreateObjective()
 	AGS_Treaty_UpdateObjective()
 	-- Timers and time checks are initialized last.
 	Rule_AddInterval(AGS_Treaty_OnTimerTick, AGS_TREATY_CHECK_FREQUENCY)
+end
+
+function AGS_Treaty_OnGameRestore()
+	if Timer_Exists(AGS_TREATY_TIMER) and not Rule_Exists(AGS_Treaty_OnTimerTick) then
+		Rule_AddInterval(AGS_Treaty_OnTimerTick, AGS_TREATY_CHECK_FREQUENCY)
+	end
 end
 
 function AGS_Treaty_OnPlayerEliminated(player, reason)
@@ -75,7 +84,7 @@ end
 -- Periodic update to show current status to everyone.
 function AGS_Treaty_OnTimerTick()
 	-- Check if its over.
-	if Timer_Exists(AGS_TREATY_TIMER) and Timer_GetRemaining(AGS_TREATY_TIMER) == 0.0 then	
+	if Timer_Exists(AGS_TREATY_TIMER) and Timer_GetRemaining(AGS_TREATY_TIMER) <= 0.0 then
 		AGS_Print("AGS_Treaty_StartWar")
 		Rule_RemoveMe()
 		Timer_End(AGS_TREATY_TIMER)
@@ -134,6 +143,9 @@ function AGS_Treaty_CreateObjective()
 end
 
 function AGS_Treaty_UpdateObjective()
+	if not Timer_Exists(AGS_TREATY_TIMER) then
+		return
+	end
 	AGS_Objectives_Progress(
 		AGS_TREATY_OBJECTIVE, 
 		nil,

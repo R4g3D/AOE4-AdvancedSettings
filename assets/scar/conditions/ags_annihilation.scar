@@ -22,7 +22,8 @@ AGS_ANNIHILATION_PRODUCTIONS_MAP = {
 	archery_range = AGS_BP_ARCHER,
 	stable = AGS_BP_HORSEMAN,
 	siege_workshop = AGS_BP_SPRINGALD,
-	monastery = AGS_BP_MONK, 
+	monastery = AGS_BP_MONK,
+	scar_dock = "fishing_boat",
 },	
 
 ---------------------------------------------------------------------------------------------------
@@ -152,7 +153,7 @@ end
 
 function AGS_Annihilation_CheckAnnihilation(player_id)
 	local player = Core_GetPlayersTableEntry(player_id)
-	if player ~= nil and not player.isEliminated then
+	if AGS_ANNIHILATION_ACTIVE and player and player.AGS_ANNIHILATION and not player.isEliminated then
 		-- This requires that all relevant squad entities are tagged with "annihilation_condition" unit_class 
 		local squads = Player_GetEntityCountByUnitType(player.id, AGS_BP_UNIT_CLASS)
 		-- Check if player has any squad left.
@@ -197,12 +198,12 @@ end
 
 -- Cache the cost of the cheapest unit that can be made from each type of building.
 function AGS_Annihilation_DefineCheapestSquads()
-	for i, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		player.AGS_ANNIHILATION = { cheapest_squad_cost = {} }
-		for entity_type, squad_type in pairs(AGS_ANNIHILATION_PRODUCTIONS_MAP) do 
-			local sbp = Cardinal_ConvertTypeToSquadBlueprint(squad_type, player.id)
+		for entity_type, squad_type in pairs(AGS_ANNIHILATION_PRODUCTIONS_MAP) do
+			local sbp = AGS_GetCivilizationUnit(player.raceName, squad_type)
 			if sbp == nil then
-				print(string.format("Annihilation_OnInit() - No squad blueprint found for %s %s", player.raceName, squad_type))
+				AGS_Log("Annihilation production cost unavailable for " .. tostring(player.raceName) .. " " .. squad_type)
 			else
 				player.AGS_ANNIHILATION.cheapest_squad_cost[entity_type] = Player_GetSquadBPCost(player.id, sbp)
 			end
@@ -213,7 +214,8 @@ end
 function AGS_Annihilation_IsAbleToProduce(player)
 	local food = Player_GetResource(player.id, RT_Food)
 	local wood = Player_GetResource(player.id, RT_Wood)
-	local gold = Player_GetResource(player.id, RT_Gold)		
+	local gold = Player_GetResource(player.id, RT_Gold)
+	local stone = Player_GetResource(player.id, RT_Stone)
 	local has_landmark_entity_with_queue = false
 	local has_production_entity_with_queue = false
 	local has_squads_in_queue = false
@@ -241,16 +243,17 @@ function AGS_Annihilation_IsAbleToProduce(player)
 					-- Check if player has any units currently being produced
 					local num_items_in_queue = Entity_GetProductionQueueSize(entity)
 					for j = 0, (num_items_in_queue - 1) do
-						local prod_queue_item_type = Entity_GetProductionQueueItemType(entity, j)
 						if Entity_GetProductionQueueItemType(entity, j) == PITEM_Spawn then
 							has_squads_in_queue = true
 							break
 						end
 					end
 					-- Check if player has resources to produce cheapest unit from generic buildings (does not include landmarks)
-					for entity_type, cost in pairs(player.AGS_ANNIHILATION.cheapest_squad_cost) do 
-						if Entity_IsOfType(entity, entity_type) then 									
-							if food >= cost.food and wood >= cost.wood and gold >= cost.gold then
+					for entity_type in pairs(AGS_ANNIHILATION_PRODUCTIONS_MAP) do
+						if Entity_IsOfType(entity, entity_type) then
+							local cost = player.AGS_ANNIHILATION.cheapest_squad_cost[entity_type]
+							-- An unresolved cost cannot establish that production is impossible.
+							if not cost or (food >= cost.food and wood >= cost.wood and gold >= cost.gold and stone >= cost.stone) then
 								has_resources_for_generic_production = true
 								break
 							end

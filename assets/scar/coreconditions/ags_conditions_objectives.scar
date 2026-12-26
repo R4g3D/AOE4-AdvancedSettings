@@ -87,6 +87,9 @@ function AGS_Objectives_Present(objective_id, state, title, title_param)
 end
 
 function AGS_Objectives_SetColorProgress(objective, state, color, progress_percentage)
+	if not objective then
+		return
+	end
 	-- Current state of an objective.
 	if state ~= nil then
 		Obj_SetState(objective, state)
@@ -102,6 +105,9 @@ function AGS_Objectives_SetColorProgress(objective, state, color, progress_perce
 end
 
 function AGS_Objectives_Progress(objective, current_count, max_count, progress_percentage, timer)
+	if not objective then
+		return
+	end
 	-- Current progress done.
 	if current_count ~= nil then
 		Obj_SetCounterCount(objective, current_count)
@@ -123,7 +129,7 @@ end
 -- Counter is either COUNTER_TimerDecreasing or COUNTER_CountUpTo
 function AGS_Objectives_Set(objective, state, visibility, progress, counter)
 	if objective == nil then
-		AGS_Print("AGS: OBJECTIVE WAS NOT DEFINED!")
+		return
 	end
 	-- Current state of an objective.
 	if state ~= nil then
@@ -144,6 +150,9 @@ function AGS_Objectives_Set(objective, state, visibility, progress, counter)
 end
 
 function AGS_Objectives_SetTitle(objective, obj_title, title_param)
+	if not objective then
+		return
+	end
 	-- Format title with a paramter.
 	local title = obj_title
 	if title_param ~= nil then
@@ -156,6 +165,9 @@ function AGS_Objectives_SetTitle(objective, obj_title, title_param)
 end
 
 function AGS_Objectives_Create(objective_data, player, title_param, parent)
+	if not player then
+		return nil
+	end
 	-- Select proper template to display objective.
 	local template = objective_data.data_template
 	if AGS_Conditions_IsPrimary(objective_data.reason) then
@@ -176,7 +188,7 @@ end
 
 function AGS_Objectives_GetCurrentState(objective)
 	if objective == nil then
-		AGS_Print("AGS: OBJECTIVE WAS NOT DEFINED!")
+		return nil
 	end
 	return Obj_GetState(objective)
 end

@@ -117,6 +117,9 @@ function World_GetAllEntities() end
 function EGroup_Destroy() end
 function Entity_IsOfType(entity, kind) return entity.types[kind] == true end
 function Entity_GetID(entity) return entity.id end
+function Entity_IsValid(id) return id ~= -1 end
+function Entity_GetBlueprint(entity) return entity.blueprint end
+function BP_GetName(blueprint) return blueprint end
 function Entity_GetRemainingResourceDepositAmount(entity) return entity.amount end
 function Entity_SetRemainingResourceDepositAmount(entity, value)
 	writeCount = writeCount + 1
@@ -128,7 +131,12 @@ local gold = {id = 1, types = {resource = true}, amount = 4000}
 local ovoo = {id = 2, types = {resource = true, ovoo = true}, amount = 900}
 local deer = {id = 3, types = {animal_gatherable = true}, amount = 0}
 local pickup = {id = 4, types = {resource = true, resource_pickup = true}, amount = 50}
-world = {gold, ovoo, deer, pickup}
+local fishpond = {id = 6, types = {resource = true, fishpond = true}, amount = 350}
+local tributary = {id = 7, types = {resource = true}, blueprint = "resource_tributary_fish_jin", amount = 400}
+local farmstead = {id = 8, types = {resource = true, farm = true}, amount = 200}
+local meteorite = {id = 9, types = {resource = true}, blueprint = "resource_meteorite_skirmish", amount = 600}
+local invalid = {id = -1, types = {resource = true}, amount = 600}
+world = {gold, ovoo, deer, pickup, fishpond, tributary, farmstead, meteorite, invalid}
 dofile("assets/scar/gameplay/ags_resource_deposits.scar")
 AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier = 1
 AGS_ResourceDeposits_UpdateModuleSettings()
@@ -138,7 +146,13 @@ AGS_ResourceDeposits_OnPlay()
 equal(gold.amount, 40000, "gold deposit")
 equal(ovoo.amount, 900, "Ovoo building")
 equal(pickup.amount, 50, "pickup")
-equal(writeCount, 1, "setter reentry")
+equal(fishpond.amount, 350, "Scots Fishpond economy")
+equal(tributary.amount, 400, "Jin tributary fishing")
+equal(farmstead.amount, 200, "Vikings farmstead")
+equal(meteorite.amount, 6000, "meteorite")
+equal(invalid.amount, 600, "unavailable entity")
+AGS_ResourceDeposits_OnPlay()
+equal(writeCount, 2, "setter reentry and duplicate startup")
 deer.amount = 350
 AGS_ResourceDeposits_OnAnimalKilled({victim = deer})
 equal(deer.amount, 3500, "animal becomes harvestable")
@@ -150,7 +164,7 @@ local sheep = {id = 5, types = {animal_gatherable = true}, amount = 250}
 AGS_ResourceDeposits_OnSpawn({entity = sheep})
 AGS_ResourceDeposits_OnSpawn({entity = sheep})
 equal(sheep.amount, 2500, "new sheep")
-equal(writeCount, 3, "only eligible new deposits were changed")
+equal(writeCount, 4, "only eligible new deposits were changed")
 AGS_ResourceDeposits_OnGameOver()
 equal(next(events), nil, "registered events removed")
 AGS_RESOURCE_DEPOSITS_SCALED = nil
@@ -159,6 +173,7 @@ AGS_ResourceDeposits_OnSpawn({entity = gold})
 equal(next(events), nil, "missing restore history leaves event processing disabled")
 equal(gold.amount, 39500, "missing restore history leaves saved deposits alone")
 
+dofile("assets/scar/helpers/ags_civilisation_data.scar")
 dofile("assets/scar/helpers/ags_blueprints.scar")
 function BP_GetEntityBlueprint(name) return name end
 function BP_GetSquadBlueprint(name) return name end
@@ -234,5 +249,142 @@ AGS_GLOBAL_SETTINGS.WonderSettings.ScaleCost = 0
 equal(AGS_WonderScaleCost_CalculateCost({food = 6000, wood = 6000, gold = 6000, stone = 6000}, 2), -0.5, "standard wonder")
 equal(AGS_WonderScaleCost_CalculateCost({food = 8000, wood = 8000, gold = 8000, stone = 0}, 2), -0.5, "three-resource wonder")
 equal(AGS_WonderScaleCost_CalculateCost({food = 0, wood = 0, gold = 0, stone = 0}, 2), 0, "free wonder")
+
+local rosterSize = 0
+local completed = {}
+local unavailable = {}
+local ages = {}
+ITEM_REMOVED = "removed"
+function BP_GetUpgradeBlueprint(name) return name ~= "unknown_upgrade" and name or nil end
+function Player_HasUpgrade(_, blueprint) return completed[blueprint] == true end
+function Player_CompleteUpgrade(_, blueprint)
+	assert(not completed[blueprint], "a technology completed twice")
+	completed[blueprint] = true
+end
+function Player_SetStateModelInt(player, _, value) ages[player] = value end
+function Player_SetUpgradeAvailability(_, blueprint, setting) unavailable[blueprint] = setting end
+function Player_SetEntityProductionAvailability(_, blueprint, setting) unavailable[blueprint] = setting end
+dofile("assets/scar/gameplay/ags_technology_age.scar")
+dofile("assets/scar/gameplay/ags_ending_age.scar")
+for race, civ in pairs(AGS_CIVILISATIONS) do
+	rosterSize = rosterSize + 1
+	equal(AGS_GetCivilizationUnit(race, AGS_BP_VILLAGER), civ.villager, race .. " villager")
+	equal(AGS_GetCivilizationUnit(race, AGS_BP_SCOUT), civ.scout, race .. " scout")
+	equal(AGS_GetCivilizationUnit(race, AGS_BP_KING), civ.king, race .. " king")
+	equal(AGS_GetCivilizationEntity(race, AGS_BP_TC_CAPITAL), civ.town_center_capital, race .. " capital")
+	equal(AGS_GetCivilizationEntity(race, AGS_BP_TC), civ.town_center, race .. " secondary TC")
+	equal(AGS_GetCivilizationEntity(race, AGS_BP_DOCK), civ.scar_dock, race .. " dock")
+	equal(AGS_GetCivilizationEntity(race, AGS_BP_WONDER), civ.wonder, race .. " wonder")
+	completed, unavailable = {}, {}
+	PLAYERS = {{id = 1, raceName = race}}
+	AGS_GLOBAL_SETTINGS.TechnologyAge = AGS_GS_AGE_IMPERIAL
+	AGS_GLOBAL_SETTINGS.EndingAge = AGS_GS_AGE_FEUDAL
+	AGS_TechnologyAge_PresetFinalize()
+	AGS_TechnologyAge_PresetFinalize()
+	AGS_EndingAge_PresetFinalize()
+	equal(ages[1], 2, race .. " age ceiling")
+	for age = 1, 4 do
+		for _, name in ipairs(civ.research[age] or {}) do
+			equal(completed[name] == true, age <= 2, race .. " research " .. name)
+		end
+		for _, group in ipairs({civ.ageBuildings or {}, civ.ageUpgrades or {}}) do
+			for _, name in ipairs(group[age] or {}) do
+				equal(unavailable[name] == ITEM_REMOVED, age >= 2, race .. " age gate " .. name)
+				equal(completed[name], nil, race .. " age gate is never granted")
+			end
+		end
+	end
+end
+equal(rosterSize, 25, "playable roster")
+PLAYERS = {{id = 1, raceName = "unknown"}}
+AGS_TechnologyAge_PresetFinalize()
+AGS_EndingAge_PresetFinalize()
+equal(AGS_ApplyUpgrade(1, "unknown_upgrade"), false, "unavailable upgrade")
+equal(AGS_GetCivilizationEntity("jin_dynasty", AGS_BP_MARKET), "building_market_2_jin", "Jin market")
+equal(AGS_GetCivilizationUnit("mongol", AGS_BP_TC_CAPITAL_UNIT), "building_town_center_capital_moving_mon", "Mongol packed TC")
+
+PLAYERS = {
+	{id = 1, slotIndex = 1, raceName = "scots"},
+	{id = 2, slotIndex = 2, raceName = "vikings"},
+	{id = 3, slotIndex = 3, raceName = "mongol"},
+	{id = 4, slotIndex = 4, raceName = "mongol_ha_gol"},
+}
+local maxCaps, currentCaps = {200, 210, 200, 200}, {15, 20, 200, 15}
+function Player_GetMaxPopulationCapOverride(player) return maxCaps[player] end
+function Player_GetCurrentPopulationCap(player) return currentCaps[player] end
+dofile("assets/scar/gameplay/ags_population_capacity.scar")
+AGS_GLOBAL_SETTINGS.MaximumPopulation = 600
+AGS_GLOBAL_SETTINGS.MinimumPopulation = 10
+gatheredRates = {{}, {}, {}, {}}
+AGS_PopulationCapacity_PresetFinalize()
+AGS_PopulationCapacity_PresetFinalize()
+equal(gatheredRates[1].max_personnel_cap_player_modifier, 400, "Scots max population")
+equal(gatheredRates[1].personnel_cap_player_modifier, 10, "Scots housing allowance")
+equal(gatheredRates[2].max_personnel_cap_player_modifier, 390, "Viking live maximum")
+equal(gatheredRates[3].personnel_cap_player_modifier, 400, "Mongols start at full capacity")
+equal(gatheredRates[4].personnel_cap_player_modifier, 10, "Golden Horde keeps housing")
+
+local teams = {1, 1, 2, 2}
+function Player_GetTeam(player) return teams[player] end
+R_ALLY, R_ENEMY = 1, 2
+local relations = {}
+for player = 1, 4 do
+	relations[player] = {}
+	for target = 1, 4 do
+		relations[player][target] = teams[player] == teams[target] and R_ALLY or R_ENEMY
+	end
+end
+function Player_ObserveRelationship(player, target) return relations[player][target] end
+function Player_SetRelationship(player, target, relation) relations[player][target] = relation end
+function UI_IsXboxUI() return false end
+dofile("assets/scar/helpers/ags_teams.scar")
+dofile("assets/scar/diplomacy/ags_diplomacy.scar")
+AGS_GLOBAL_SETTINGS.TeamVictory = AGS_GS_TEAM_VICTORY_STANDARD
+AGS_Teams_EarlyInitializations()
+equal(#AGS_Teams_GetAllCurrentTeammates(PLAYERS[1]), 1, "two humans share one team")
+equal(#AGS_Teams_GetAllCurrentOpponents(PLAYERS[1]), 2, "two AI opponents")
+equal(#AGS_Teams_GetAllCurrentTeammates(nil), 0, "observer has no teammates")
+Diplomacy_AllPlayer_SaveAndChangeToFriends()
+for player = 1, 4 do
+	for target = 1, 4 do
+		equal(relations[player][target], R_ALLY, "treaty relationship " .. player .. "/" .. target)
+	end
+end
+Diplomacy_AllPlayer_LoadFromSave()
+for player = 1, 4 do
+	for target = 1, 4 do
+		equal(relations[player][target], teams[player] == teams[target] and R_ALLY or R_ENEMY,
+			"restored relationship " .. player .. "/" .. target)
+	end
+end
+
+dofile("assets/scar/gameplay/ags_handicaps.scar")
+local slots = AGS_GLOBAL_SETTINGS.PlayerHandicaps
+slots.HandicapType = AGS_GS_HANDICAP_TYPE_ECONOMIC
+slots.FirstSlot, slots.SecondSlot, slots.ThirdSlot, slots.FourthSlot = 0, 0, 1.25, 1.5
+gatheredRates = {{}, {}, {}, {}}
+AGS_Handicaps_PresetFinalize()
+AGS_Handicaps_PresetFinalize()
+equal(next(gatheredRates[1]), nil, "unconfigured human slot one")
+equal(next(gatheredRates[2]), nil, "unconfigured human slot two")
+equal(gatheredRates[3].resource_entity_harvest_rate_food, 1.25, "first AI handicap")
+equal(gatheredRates[4].resource_entity_harvest_rate_food, 1.5, "second AI handicap")
+
+dofile("assets/scar/conditions/ags_conquest.scar")
+function Entity_GetStateModelBool(entity, key) return entity[key] == true end
+function Entity_IsAlive(entity) return entity.alive == true end
+function Entity_GetBuildingProgress(entity) return entity.progress end
+local capital = {types = {landmark = true, town_center_capital_moving = true, mobile_building = true}, landmark_active = true}
+local fortress = {types = {landmark = true, mortal_landmark = true}, alive = true, progress = 1}
+local wonder = {types = {wonder = true, wonder_imperial_age = true}}
+local keep = {types = {scar_keep = true}}
+AGS_GLOBAL_SETTINGS.ConquestSettings = {Capital = false, Landmarks = true, TownCenters = false, Keeps = true, Wonder = false}
+equal(AGS_Conquest_IsConquerable(capital), false, "landmark-only Conquest excludes packed capital")
+equal(AGS_Conquest_IsConquerable(fortress), true, "Templar mortal landmark is a Conquest target")
+equal(AGS_IsLandmarkActive(fortress), true, "completed Templar fortress counts without landmark_active")
+equal(AGS_Conquest_IsConquerable(wonder), false, "wonder is a separate Conquest target")
+equal(AGS_Conquest_IsConquerable(keep), true, "current keep classification")
+AGS_GLOBAL_SETTINGS.ConquestSettings.Capital = true
+equal(AGS_Conquest_IsConquerable(capital), true, "packed capital with capital Conquest")
 
 print("Gameplay checks passed (mocked SCAR engine).")

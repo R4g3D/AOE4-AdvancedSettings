@@ -75,7 +75,7 @@ AGS_NOTIFICATIONS_COUNTDOWN = {
 ---------------------------------------------------------------------------------------------------
 
 function AGS_Notifications_CountdownNotification(source_player, order_id, notification)
-	if AGS_GS_LOCAL_PLAYER.isEliminated then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated then
 		return
 	end	
 	local relation = AGS_GetRelation(source_player)
@@ -111,7 +111,7 @@ end
 
 -- Action variant that executes choosen variant, expects AGS_SAE_SELF, AGS_SAE_ALLY, AGS_SAE_ENEMY
 function AGS_Notifications_ObjectiveActionSelectable(player, notification, for_who)
-	if AGS_GS_LOCAL_PLAYER.isEliminated then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated then
 		return
 	end	
 	-- Create cue.
@@ -141,7 +141,7 @@ end
 
 function AGS_Notifications_ObjectiveAction(player, notification)
 	local owner_relation = AGS_GetRelation(player)
-	if AGS_GS_LOCAL_PLAYER.isEliminated then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated then
 		return
 	end	
 	-- Create cue.
@@ -171,7 +171,7 @@ function AGS_Notifications_Eliminated(player, cue_opt_fielded)
 		return
 	end
 	-- Should this be played for eliminated player ?
-	--if AGS_GS_LOCAL_PLAYER.isEliminated then
+	--if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated then
 	--	return
 	--end
 	-- Notify via sound.

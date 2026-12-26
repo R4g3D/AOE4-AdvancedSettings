@@ -55,9 +55,9 @@ end
 -- Allow players to pickup treasures with their units.
 function AGS_Treasures_AllowPickups()
 	for _, player in pairs(PLAYERS) do
-		AGS_Print(AGS_UPGRADE_TABLE[AGS_UP_SPECIAL].treasures)
+		AGS_Print(AGS_TREASURE_PICKUP_UPGRADE)
 		Player_SetStateModelBool(player.id, "player_can_interact_with_resource_pickups", true)
-		AGS_ApplyUpgrade(player.id, AGS_UPGRADE_TABLE[AGS_UP_SPECIAL].treasures)	
+		AGS_ApplyUpgrade(player.id, AGS_TREASURE_PICKUP_UPGRADE)
 	end	
 end
 -- Distributes all players all units randomly around the map.

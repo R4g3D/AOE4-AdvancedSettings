@@ -11,6 +11,14 @@
 AGS_HOUSE_MODIFIER_MODULE = "AGS_HouseModifier"
 AGS_HOUSE_MODIFIER_MODIFIERS = { }
 
+local function GrantsAdditionalHousing(entity)
+	if Entity_IsOfType(entity, AGS_BP_HOUSE) then
+		return true
+	end
+	local blueprint = Entity_GetBlueprint(entity)
+	return blueprint and BP_GetName(blueprint) == "building_defense_tower_house_sco"
+end
+
 ---------------------------------------------------------------------------------------------------
 -- Delegates:
 ---------------------------------------------------------------------------------------------------
@@ -58,7 +66,7 @@ function AGS_HouseModifier_OnConstructionComplete(context)
 		return
 	end	
 	-- Only houses are interesting.
-	if not Entity_IsOfType(context.entity, AGS_BP_HOUSE) then
+	if not GrantsAdditionalHousing(context.entity) then
 		return
 	end
 	local player = Core_GetPlayersTableEntry(context.player)
@@ -78,13 +86,14 @@ end
 ---------------------------------------------------------------------------------------------------
 
 function AGS_HouseModifier_Initialize()
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		local eg_player_entities = Player_GetAllEntities(player.id)
 		
 		local AGS_TrackHouses = function(gid, idx, eid)
 			local entity_uwid = Entity_GetID(eid)
 			-- Track entity UWIDs.
-			if Entity_IsOfType(eid, AGS_BP_HOUSE) and AGS_HOUSE_MODIFIER_MODIFIERS[entity_uwid] == nil then				
+			if GrantsAdditionalHousing(eid) and Entity_IsAlive(eid) and Entity_GetBuildingProgress(eid) >= 1
+				and AGS_HOUSE_MODIFIER_MODIFIERS[entity_uwid] == nil then
 				AGS_HOUSE_MODIFIER_MODIFIERS[entity_uwid] = Modify_PlayerPopCap(player.id, AGS_GLOBAL_SETTINGS.AdditionalHouseCapacity, MUT_Addition)
 			end
 		end

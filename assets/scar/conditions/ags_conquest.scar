@@ -121,20 +121,20 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Entity destroyed for all non-landmarks, but maybe one day this might fire for landmarks.
 function AGS_Conquest_OnEntityKilled(context)
-	if context.victimOwner == nil or context.victim == nil then
+	if not context or context.victimOwner == nil or context.victim == nil then
 		return
 	end
 	local player = Core_GetPlayersTableEntry(context.victimOwner)
 	local entity_id = context.victim
 	local killer = nil
-	if context.killer ~= nil and not World_OwnsEntity(entity_id) then
-		killer = Core_GetPlayersTableEntry(Entity_GetPlayerOwner(entity_id))
+	if context.killer ~= nil and not World_OwnsEntity(context.killer) then
+		killer = Core_GetPlayersTableEntry(Entity_GetPlayerOwner(context.killer))
 	end
 	AGS_Conquest_ConquerableDestroyed(player, entity_id, killer)
 end
 -- Entity landmark destroyed
 function AGS_Conquest_OnEntityLandmarkDestroyed(context)
-	if context.landmarkOwner == nil or context.landmarkEntity == nil then
+	if not context or context.landmarkOwner == nil or context.landmarkEntity == nil then
 		return
 	end
 	local player = Core_GetPlayersTableEntry(context.landmarkOwner)
@@ -164,7 +164,8 @@ function AGS_Conquest_OnConstructionComplete(context)
 end
 -- Finally add new buildings to our tracking list.
 function AGS_Conquest_OnPostConstructionComplete(context, data)
-	if data.player == nil or data.entity_uwid == nil or data.player.isEliminated then
+	if not data or not data.player or not data.player.AGS_Conquerables or data.player.isEliminated
+		or not data.entity_uwid or not Entity_IsValid(data.entity_uwid) then
 		return
 	end	
 	if data.entity_id == nil or data.player.AGS_Conquerables[data.entity_uwid] ~= nil then
@@ -180,7 +181,7 @@ function AGS_Conquest_OnPostConstructionComplete(context, data)
 	-- Landmark and Capital are marked in second step.
 	if Entity_IsValid(data.entity_uwid) and (AGS_IsALandmark(data.entity_id) or AGS_IsACapital(data.entity_id)) then 
 		data.player.AGS_Conquerables[data.entity_uwid].is_landmark = true
-		data.player.AGS_Conquerables[data.entity_uwid].is_landmark_active = Entity_GetStateModelBool(data.entity_id, "landmark_active")
+		data.player.AGS_Conquerables[data.entity_uwid].is_landmark_active = AGS_IsLandmarkActive(data.entity_id)
 		if not data.player.AGS_Conquerables[data.entity_uwid].is_landmark_active then
 			data.player.AGS_Conquerables[data.entity_uwid].is_alive = false
 		end
@@ -196,6 +197,9 @@ function AGS_Conquest_OnDamageReceived(context)
 	-- Get building ID and owner
 	local entity_uwid = Entity_GetID(context.victim)
 	local owner = Core_GetPlayersTableEntry(Entity_GetPlayerOwner(context.victim))	
+	if not owner or not owner.AGS_Conquerables then
+		return
+	end
 	-- Excludes everythng that is not tracked by wincondition.
 	if not AGS_Conquest_IsConquerable(context.victim) then
 		return
@@ -257,7 +261,7 @@ function AGS_Conquest_UpdateObjective()
 		return
 	end
 	local enemies_conquerables_statistics = AGS_Conquest_CountEnemyConquerables(AGS_GS_LOCAL_PLAYER)
-	if enemies_conquerables_statistics == nil then 
+	if not enemies_conquerables_statistics or enemies_conquerables_statistics.built == 0 then
 		AGS_Objectives_Set(AGS_CONQUEST_OBJECTIVE, nil, nil, false)
 		return
 	else
@@ -291,8 +295,10 @@ function AGS_Conquest_Eliminate(player)
 end
 
 function AGS_Conquest_EliminateGroup(player)
-	-- Eliminate teammates as they were leaching on this player at this moment.
 	local teammates = AGS_Teams_GetAllCurrentTeammates(player)
+	if not player.isEliminated then
+		table.insert(teammates, player)
+	end
 	AGS_SetPlayerGroupDefeated(teammates, 
 		AGS_Presentations_LossConquest, 
 		AGS_WR_CONQUEST,
@@ -310,17 +316,12 @@ function AGS_Conquest_FinishOffConquest(player)
 	-- we basically lose that info if player is eliminated, so dynamic teams will not work with that. :(
 	if AGS_GLOBAL_SETTINGS.TeamVictory == AGS_GS_TEAM_VICTORY_STANDARD and
 		AGS_GLOBAL_SETTINGS.ConquestSettings.IsTeamShared then
-		-- get current teammate list
-		local teammates = AGS_Teams_GetAllCurrentTeammates(player)
-		
 		-- count all team landmarks, eliminated player is ignored
 		local conquerable_count = AGS_Conquest_GetTeammatesConquerableCount(player)	
 		
 		-- Check if player still has reason to be in conquest game.	
 		if conquerable_count ~= nil and conquerable_count.built > 0 and conquerable_count.remaining <= 0 then
-			for _, ally in pairs(teammates) do
-				AGS_Conquest_EliminateGroup(ally)	
-			end
+			AGS_Conquest_EliminateGroup(player)
 		end	
 	end
 end
@@ -328,10 +329,16 @@ end
 function AGS_Conquest_KillAllConquerables(player)
 	-- Disable landmark rebuilt prompt.
 	Player_SetStateModelBool(player.id, "disable_landmark_rebuild", true)
-	for _, conquerable in pairs(player.AGS_Conquerables) do 
+	local ids = {}
+	for id in pairs(player.AGS_Conquerables or {}) do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
+		local conquerable = player.AGS_Conquerables[id]
 		if conquerable.is_alive then
 			conquerable.is_alive = false
-			if conquerable.entity ~= nil and Entity_IsAlive(conquerable.entity) then
+			if Entity_IsValid(id) and Entity_IsAlive(conquerable.entity) then
 				Entity_Kill(conquerable.entity)
 			end
 		end
@@ -339,7 +346,7 @@ function AGS_Conquest_KillAllConquerables(player)
 end
 
 function AGS_Conquest_InitializeConquerables()
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		player.AGS_Conquerables = {}
 		local eg_player_conquerables = Player_GetAllEntities(player.id)
 		
@@ -356,7 +363,9 @@ function AGS_Conquest_InitializeConquerables()
 				-- Landmark and Capital are marked in second step.
 				if AGS_IsALandmark(eid) or AGS_IsACapital(eid) then 
 					player.AGS_Conquerables[entity_uwid].is_landmark = true
-					player.AGS_Conquerables[entity_uwid].is_landmark_active = Entity_GetStateModelBool(eid, "landmark_active")
+					local active = AGS_IsLandmarkActive(eid)
+					player.AGS_Conquerables[entity_uwid].is_landmark_active = active
+					player.AGS_Conquerables[entity_uwid].is_alive = active
 				end
 			end
 		end
@@ -371,21 +380,18 @@ end
 
 function AGS_Conquest_ConquerableDestroyed(player, entity_id, killer)
 	-- Check if the player is alive and building also exists. Eliminated players are dealt with separately.
-	if player == nil or player.isEliminated or entity_id == nil then
+	if not player or not player.AGS_Conquerables or player.isEliminated or not entity_id then
 		return
 	end	
 	-- Check if we received entity that we are actively tracking.
-	if not Entity_HasBlueprint(entity_id, AGS_BP_BUILDING) or not AGS_Conquest_IsConquerable(entity_id) then
-		return
-	end		
-	-- Retrieve id and check if it exists
 	local entity_uwid = Entity_GetID(entity_id)	
-	if player.AGS_Conquerables[entity_uwid] == nil then
+	local conquerable = player.AGS_Conquerables[entity_uwid]
+	if not conquerable or not conquerable.is_alive then
 		return
 	end
 	-- Update status to reflect that we consider it dead. Hopefully game does never pretend it to be alive on entity killed.
-	player.AGS_Conquerables[entity_uwid].is_alive = false
-	player.AGS_Conquerables[entity_uwid].is_landmark_alive = false
+	conquerable.is_alive = false
+	conquerable.is_landmark_active = false
 		
 	-- Notify players about conquerable being destroyed.
 	AGS_Notifications_Destroyed(entity_uwid, player, killer, AGS_NOTIFICATIONS_CONQUEST_DESTROYED)
@@ -406,11 +412,10 @@ function AGS_Conquest_ConquerableDestroyed(player, entity_id, killer)
 	if conquerable_count.built > 0 and conquerable_count.remaining <= 0 then
 		if AGS_GLOBAL_SETTINGS.TeamVictory == AGS_GS_TEAM_VICTORY_STANDARD and
 			AGS_GLOBAL_SETTINGS.ConquestSettings.IsTeamShared then
-			AGS_Conquest_EliminateGroup(player)	
+			AGS_Conquest_EliminateGroup(player)
+		else
+			AGS_Conquest_Eliminate(player)
 		end
-	
-		-- Continue and eliminate player, finishing him off.
-		AGS_Conquest_Eliminate(player)
 	end		
 end
 
@@ -457,7 +462,7 @@ function AGS_Conquest_GetTeammatesConquerableCount(player)
 			remaining = 0,
 			destroyed = 0,
 	}	
-	for _, ally in pairs(AGS_Teams_GetAllCurrentTeammates(player, true)) do 
+	for _, ally in ipairs(AGS_Teams_GetAllCurrentTeammates(player)) do
 		conquerable_counter = AGS_Conquest_GetPlayerConquerableCount(ally, conquerable_counter)
 	end
 	return conquerable_counter

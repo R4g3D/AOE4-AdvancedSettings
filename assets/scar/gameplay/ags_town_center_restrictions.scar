@@ -45,8 +45,9 @@ function AGS_TownCenterRestrictions_RestrictNormal()
 end
 
 function AGS_TownCenterRestrictions_RestrictLandmarks()
-	for _, player in pairs(PLAYERS) do
-		if player.raceName == AGS_CIV_ENGLISH or player.raceName == AGS_CIV_HRE then
+	for _, player in ipairs(PLAYERS) do
+		local civilisation = AGS_CIVILISATIONS[player.raceName]
+		if civilisation and civilisation.town_center_landmark then
 			AGS_SetCivilizationEntityAvailability(player, AGS_BP_TC_LANDMARK, ITEM_REMOVED)
 		end
 	end

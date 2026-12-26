@@ -58,11 +58,15 @@ function AGS_TeamBalance_UpdateTeamPopulation(player, allies, allies_count)
 		current_per_player_bonus = AGS_TEAM_BALANCE_TEAM_BONUS[player.AGS_Team.index]
 	end
 	-- Get his current pop capacity and his current bonus. Then split it between all allies.
-	local pop_value = AGS_GLOBAL_SETTINGS.MaximumPopulation + current_per_player_bonus
+	local pop_value = Player_GetMaxPopulationCapOverride(player.id, CT_Personnel)
+	if pop_value <= 0 then
+		pop_value = AGS_GLOBAL_SETTINGS.MaximumPopulation + current_per_player_bonus
+	end
 	local pop_per_ally = pop_value / allies_count
-	for _, ally in pairs(allies) do
+	for _, ally in ipairs(allies) do
 		AGS_TeamBalance_IncreaseMaxCapPopulation(ally, pop_per_ally)
-		if ally.raceName == AGS_CIV_MONGOL then
+		local civilisation = AGS_CIVILISATIONS[ally.raceName]
+		if civilisation and civilisation.housingFree and not AGS_GLOBAL_SETTINGS.MinimumPopulationReset then
 			AGS_TeamBalance_IncreaseCapPopulation(ally, pop_per_ally)
 		end
 	end

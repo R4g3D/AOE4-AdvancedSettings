@@ -67,6 +67,8 @@ function AGS_Diplomacy_LateInitializations()
 	if _diplomacy ~= nil then 
 		Network_RegisterEvent("Diplomacy_ChangeRelationNtw")
 		Network_RegisterEvent("Diplomacy_SendTributeNtw")
+	end
+	if _diplomacy and AGS_GS_LOCAL_PLAYER then
 		
 		-- Initial age
 		for _, context_player in pairs(_diplomacy.data_context.players) do				
@@ -279,34 +281,33 @@ function AGS_Diplomacy_Create(relations)
 end
 
 function Diplomacy_AllPlayer_SaveAndChangeToFriends()
-	-- Observer and then all Targets
-	for _, observer_player in pairs(PLAYERS) do				
-		-- Create default empty array for old relations
-		observer_player.saved_relations = { }
-		for _, target_player in pairs(PLAYERS) do	
-			--  Ignore self
-			if target_player.index ~= observer_player.index then 
-				-- Create backup
+	-- Snapshot both directions before changing either one.
+	for _, observer_player in ipairs(PLAYERS) do
+		observer_player.saved_relations = {}
+		for _, target_player in ipairs(PLAYERS) do
+			if target_player.id ~= observer_player.id then
 				table.insert(observer_player.saved_relations, {
 					target_player_id = target_player.id,
-					old_relation = Player_ObserveRelationship(observer_player.id, target_player.id)
+					old_relation = Player_ObserveRelationship(observer_player.id, target_player.id),
 				})
-				
-				-- Set new relations
-				if Player_ObserveRelationship(observer_player.id, target_player.id) ~= R_ALLY then 
-					Player_SetRelationship(observer_player.id, target_player.id, R_ALLY)
-				end
 			end
-		end		
-	end	
+		end
+	end
+	for _, observer_player in ipairs(PLAYERS) do
+		for _, relation in ipairs(observer_player.saved_relations) do
+			if Player_ObserveRelationship(observer_player.id, relation.target_player_id) ~= R_ALLY then
+				Player_SetRelationship(observer_player.id, relation.target_player_id, R_ALLY)
+			end
+		end
+	end
 	Core_CallDelegateFunctions("DiplomacyForcedAction")
 end
 
 function Diplomacy_AllPlayer_LoadFromSave()
 	-- Observer and then all Targets
-	for _, observer_player in pairs(PLAYERS) do								
+	for _, observer_player in ipairs(PLAYERS) do
 		-- We can just walkthrough saved data
-		for _, backup_relation in pairs(observer_player.saved_relations) do			
+		for _, backup_relation in ipairs(observer_player.saved_relations or {}) do
 	
 			-- Set old relations
 			if Player_ObserveRelationship(observer_player.id, backup_relation.target_player_id) ~= backup_relation.old_relation then 
@@ -366,6 +367,9 @@ end
 function Diplomacy_UpdateRelationContext()
 	-- Update data context
 	local localPlayer = Core_GetPlayersTableEntry(Game_GetLocalPlayer())	
+	if not localPlayer then
+		return
+	end
 	for i, context_player in ipairs(_diplomacy.data_context.players) do 		
 		local player = Core_GetPlayersTableEntryFromIndex(context_player.player_index)		
 		if not player.is_local then 		

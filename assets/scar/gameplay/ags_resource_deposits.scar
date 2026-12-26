@@ -1,5 +1,9 @@
 local MODULE = "AGS_ResourceDeposits"
 local SCAN_GROUP = "eg_ags_resource_deposits"
+-- The tributary fish uses the same resource tags as natural deep-water fish.
+local CULTIVATED_DEPOSITS = {
+	resource_tributary_fish_jin = true,
+}
 
 Core_RegisterModule(MODULE)
 
@@ -10,20 +14,25 @@ function AGS_ResourceDeposits_UpdateModuleSettings()
 end
 
 local function ScaleDeposit(entity)
-	if not AGS_RESOURCE_DEPOSITS_SCALED then
+	if not AGS_RESOURCE_DEPOSITS_SCALED or not entity then
+		return false
+	end
+	local id = Entity_GetID(entity)
+	if AGS_RESOURCE_DEPOSITS_SCALED[id] or not Entity_IsValid(id) then
 		return false
 	end
 	if not Entity_IsOfType(entity, "resource") and not Entity_IsOfType(entity, "animal_gatherable") then
 		return false
 	end
-	if Entity_IsOfType(entity, "ovoo") or Entity_IsOfType(entity, "resource_pickup") then
+	if Entity_IsOfType(entity, "farm") or Entity_IsOfType(entity, "fishpond")
+		or Entity_IsOfType(entity, "ovoo") or Entity_IsOfType(entity, "resource_pickup") then
+		return false
+	end
+	local blueprint = Entity_GetBlueprint(entity)
+	if blueprint and CULTIVATED_DEPOSITS[BP_GetName(blueprint)] then
 		return false
 	end
 
-	local id = Entity_GetID(entity)
-	if AGS_RESOURCE_DEPOSITS_SCALED[id] then
-		return false
-	end
 	local amount = Entity_GetRemainingResourceDepositAmount(entity)
 	if not amount or amount <= 0 then
 		return false
@@ -43,7 +52,7 @@ end
 
 function AGS_ResourceDeposits_OnAnimalKilled(context)
 	local entity = context and context.victim
-	if entity and Entity_IsOfType(entity, "animal_gatherable") then
+	if entity and Entity_IsValid(Entity_GetID(entity)) and Entity_IsOfType(entity, "animal_gatherable") then
 		ScaleDeposit(entity)
 	end
 end
@@ -58,6 +67,10 @@ local function RegisterEvents()
 end
 
 function AGS_ResourceDeposits_OnPlay()
+	if AGS_RESOURCE_DEPOSITS_SCALED then
+		RegisterEvents()
+		return
+	end
 	-- Keep this simulation state for restore. A transfer of ownership keeps the same entity ID.
 	AGS_RESOURCE_DEPOSITS_SCALED = {}
 	RegisterEvents()

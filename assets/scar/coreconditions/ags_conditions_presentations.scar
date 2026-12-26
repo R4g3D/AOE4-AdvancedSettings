@@ -149,7 +149,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Presentations can and will be created only for local player. (We dont want to show wrong one to a player.)
 function AGS_Presentations_Create(player_id, presentation, suffix)
-	if AGS_GS_LOCAL_PLAYER.id ~= player_id then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.id ~= player_id then
 		return	
 	end
 	-- Endgame State.

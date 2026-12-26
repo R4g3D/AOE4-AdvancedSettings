@@ -4,8 +4,7 @@
 -- Woprock
 --
 -- Description:
--- Scale wonder cost from initial value to new value. Initial value can be redefined.
--- Currently uses release version of wonder cost as that was most reasonable for 1v1.
+-- Scale live blueprint costs proportionally to the selected AGS total.
 ---------------------------------------------------------------------------------------------------
 
 AGS_WONDER_SCALE_COST_MODULE = "AGS_WonderScaleCost"
@@ -37,11 +36,14 @@ function AGS_WonderScaleCost_CalculateCost(cost, player_count)
 	if not cost then
 		return 0
 	end
-	local base_total = cost.food + cost.wood + cost.gold + cost.stone
+	local base_total = 0
+	for _, resource in ipairs(RESOURCES) do
+		base_total = base_total + math.max(0, cost[resource] or 0)
+	end
 	if base_total <= 0 then
 		return 0
 	end
-	local target_total = 12000 + #RESOURCES * AGS_GLOBAL_SETTINGS.WonderSettings.ScaleCost * player_count
+	local target_total = math.max(0, 12000 + #RESOURCES * AGS_GLOBAL_SETTINGS.WonderSettings.ScaleCost * player_count)
 	return target_total / base_total - 1
 end
 
@@ -53,9 +55,9 @@ function AGS_WonderScaleCost_ApplyGameRates(bps)
 			local change = AGS_WonderScaleCost_CalculateCost(cost, #PLAYERS)
 			if change ~= 0 then
 				for _, resource in ipairs(RESOURCES) do
-					local adjustment = change * cost[resource]
+					local adjustment = change * math.max(0, cost[resource] or 0)
 					if adjustment ~= 0 then
-						for _, player in pairs(PLAYERS) do
+						for _, player in ipairs(PLAYERS) do
 							AGS_WonderScaleCost_ApplyModifier(player.id, ebp, "resource_entity_cost_" .. resource, adjustment)
 						end
 					end

@@ -101,7 +101,7 @@ function AGS_Regicide_OnEntityKilled(context)
 	local squad_uwid = Squad_GetID(context.victimSquad)
 	local owner = Core_GetPlayersTableEntry(context.victimOwner)
 	-- Only tracked kings.
-	if owner.AGS_Kings[squad_uwid] == nil then
+	if not owner or not owner.AGS_Kings or not owner.AGS_Kings[squad_uwid] or not owner.AGS_Kings[squad_uwid].is_alive then
 		return
 	end
 	-- King is dead
@@ -135,7 +135,7 @@ function AGS_Regicide_OnDamageReceived(context)
 		return
 	end
 	-- Only tracked kings.
-	if owner.AGS_Kings[squad_uwid] == nil then
+	if not owner or not owner.AGS_Kings or not owner.AGS_Kings[squad_uwid] then
 		return
 	end	
 	local attacker = Core_GetPlayersTableEntry(context.attackerOwner)
@@ -147,7 +147,13 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Marks all kings as dead and kills them in the world.
 function AGS_Regicide_KillAllKings(player)
-	for _, king in pairs(player.AGS_Kings) do
+	local ids = {}
+	for id in pairs(player.AGS_Kings or {}) do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
+		local king = player.AGS_Kings[id]
 		if king.is_alive then
 			king.is_alive = false
 			if king.squad ~= nil and Squad_IsAlive(king.squad) then
@@ -158,7 +164,7 @@ function AGS_Regicide_KillAllKings(player)
 end
 
 function AGS_Regicide_InitializeKings()
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		player.AGS_Kings = {}
 		local eg_player_kings = Player_GetSquadsFromType(player.id, AGS_BP_KING)
 		
@@ -186,7 +192,7 @@ function AGS_Regicide_UpdateObjective()
 		return
 	end
 	local enemies_kings_statistics = AGS_Regicide_CountEnemyKings(AGS_GS_LOCAL_PLAYER)
-	if enemies_kings_statistics == nil then 
+	if not enemies_kings_statistics or enemies_kings_statistics.recruited == 0 then
 		AGS_Objectives_Set(AGS_REGICIDE_OBJECTIVE, nil, nil, false)
 		return
 	else
@@ -231,7 +237,7 @@ function AGS_Regicide_GetPlayerKingCount(player, player_kings)
 		}	
 	end
 	-- For every player count active and recruited kings.
-	for _, king in pairs(player.AGS_Kings) do
+	for _, king in pairs(player.AGS_Kings or {}) do
 		player_kings.recruited = player_kings.recruited + 1
 		if king.is_alive then 
 			player_kings.remaining = player_kings.remaining + 1

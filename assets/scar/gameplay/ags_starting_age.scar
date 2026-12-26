@@ -22,6 +22,10 @@ function AGS_StartingAge_UpdateModuleSettings()
 	end
 end
 
+function AGS_StartingAge_AdjustSettings()
+	AGS_GLOBAL_SETTINGS.StartingAge = math.min(AGS_GLOBAL_SETTINGS.StartingAge, AGS_GLOBAL_SETTINGS.EndingAge)
+end
+
 function AGS_StartingAge_LateInitializations()
 	AGS_Print("AGS_StartingAge_LateInitializations")
 	AGS_StartingAge_UpgradeAllPlayers()
@@ -32,7 +36,7 @@ end
 ---------------------------------------------------------------------------------------------------
 
 function AGS_StartingAge_UpgradeAllPlayers()	
-	for _, player in pairs(PLAYERS) do	
+	for _, player in ipairs(PLAYERS) do
 		AGS_StartingAge_UpgradePlayer(player.id)
 	end
 end

@@ -230,10 +230,13 @@ end
 -- Returns all players that are not considered allies for current TeamVictory.
 -- Can choose to get also eliminated via opt_all.
 function AGS_Teams_GetAllCurrentOpponents(player, opt_all)
+	if not player then
+		return {}
+	end
 	if opt_all == nil then 
 		opt_all = false 
 	end	
-	enemy_group = {}
+	local enemy_group = {}
 	if AGS_GLOBAL_SETTINGS.TeamVictory == AGS_GS_TEAM_VICTORY_FFA then
 		for _, enemy in pairs(PLAYERS) do
 			if enemy ~= player and (not enemy.isEliminated or opt_all) then
@@ -258,10 +261,13 @@ end
 -- Returns all players that are considered allies for current TeamVictory.
 -- Can choose to get also eliminated via opt_all.
 function AGS_Teams_GetAllCurrentTeammates(player, opt_all)
+	if not player then
+		return {}
+	end
 	if opt_all == nil then 
 		opt_all = false 
 	end	
-	ally_group = {}
+	local ally_group = {}
 	if AGS_GLOBAL_SETTINGS.TeamVictory == AGS_GS_TEAM_VICTORY_FFA then
 		return { }
 	elseif AGS_GLOBAL_SETTINGS.TeamVictory == AGS_GS_TEAM_VICTORY_STANDARD then
@@ -287,6 +293,9 @@ end
 
 -- Returns if player is sharing victory with other player.
 function AGS_Teams_AreTeamVictoryEligible(player, other_player)
+	if not player or not other_player then
+		return false
+	end
 	-- Self or dynamic is true
 	if player == other_player then
 		return true

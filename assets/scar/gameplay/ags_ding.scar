@@ -54,7 +54,10 @@ function AGS_Ding_DelayedQueue()
 	Rule_AddOneShot(AGS_Ding_Queue, AGS_DING_DELAY)
 end
 
-function AGS_Ding_Attempt()		
+function AGS_Ding_Attempt()
+	if not AGS_GS_LOCAL_PLAYER then
+		return
+	end
 	local egroup_tc = Player_GetEntitiesFromType(AGS_GS_LOCAL_PLAYER.id, AGS_BP_TC)
 	local sgroup_vil = Player_GetSquadsFromType(AGS_GS_LOCAL_PLAYER.id, AGS_BP_VILLAGER)
 	

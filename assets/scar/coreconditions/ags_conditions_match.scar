@@ -42,7 +42,7 @@ end
 -- Sets a player as victorious, invoking presentation and calling PreGameOver. 
 function AGS_SetPlayerVictorious(player_id, presentation_function, victory_reason, opt_objective_pop)
 	-- Local player will get objective popup
-	if player_id == AGS_GS_LOCAL_PLAYER.id and opt_objective_pop ~= nil then
+	if opt_objective_pop and AGS_GS_LOCAL_PLAYER and player_id == AGS_GS_LOCAL_PLAYER.id then
 		AGS_Objectives_Present(opt_objective_pop.id, opt_objective_pop.state, opt_objective_pop.title, opt_objective_pop.title_param)
 	end
 		
@@ -65,7 +65,7 @@ end
 -- Internal call, that will not cause OnPlayerEliminated to be invoked.
 function AGS_SetOnePlayerDefeated(player_id, presentation_function, defeat_reason, opt_objective_pop)
 	-- Local player will get objective popup
-	if player_id == AGS_GS_LOCAL_PLAYER.id and opt_objective_pop ~= nil then
+	if opt_objective_pop and AGS_GS_LOCAL_PLAYER and player_id == AGS_GS_LOCAL_PLAYER.id then
 		AGS_Objectives_Present(opt_objective_pop.id, opt_objective_pop.state, opt_objective_pop.title, opt_objective_pop.title_param)
 	end
 	

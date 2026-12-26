@@ -36,7 +36,7 @@ function AGS_Notifications_Damaged(uwid, attacker, owner, notification)
 	-- If local is eliminated or attacker is ally/self or owner is enemy this does not create notification.
 	local attacker_relation = AGS_GetRelation(attacker)
 	local owner_relation = AGS_GetRelation(owner)
-	if AGS_GS_LOCAL_PLAYER.isEliminated or attacker_relation ~= AGS_SAE_ENEMY or owner_relation == AGS_SAE_ENEMY then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated or attacker_relation ~= AGS_SAE_ENEMY or owner_relation == AGS_SAE_ENEMY then
 		return
 	end	
 	-- Create cue.
@@ -67,7 +67,7 @@ function AGS_Notifications_Destroyed(uwid, owner, killer, notification)
 		}
 		end
 	end
-	if AGS_GS_LOCAL_PLAYER.isEliminated then
+	if not AGS_GS_LOCAL_PLAYER or AGS_GS_LOCAL_PLAYER.isEliminated then
 		return
 	end	
 	local attacker_relation = AGS_GetRelation(Core_GetPlayersTableEntry(AGS_NOTIFICATIONS_DAMAGED_TIMERS[uwid].last_attacker))
