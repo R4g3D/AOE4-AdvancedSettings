@@ -92,6 +92,7 @@ end
 
 function AGS_Treaty_StartPeace()
 	AGS_Print("AGS_Treaty_StartPeace")
+	AGS_Log("Treaty started for " .. AGS_TREATY_PEACE_TIME .. " seconds")
 	-- Notify everyone of treaty rules are in place.	
 	Core_CallDelegateFunctions("TreatyStarted")
 	-- Disables fighting between players via diplomacy.	
@@ -107,13 +108,13 @@ function AGS_Treaty_StartPeace()
 end
 
 function AGS_Treaty_StartWar()
-	AGS_Treaty_CompleteObjective()
-	AGS_Treaty_RemoveObjective()
-	-- Notify everyone of treaty rules ended.	
-	Core_CallDelegateFunctions("TreatyEnded")	
 	if AGS_GLOBAL_SETTINGS.TreatySettings.ChangeRelations then
 		AGS_Treaty_EnableFighting()
 	end
+	Core_CallDelegateFunctions("TreatyEnded")
+	AGS_Log("Treaty expired")
+	AGS_Treaty_CompleteObjective()
+	AGS_Treaty_RemoveObjective()
 	AGS_Print("AGS_Treaty_StartWar-Over")
 end
 

@@ -70,6 +70,9 @@ function AGS_Objectives_PresentWrap(obj_id, obj_state, obj_title, obj_title_para
 end
 
 function AGS_Objectives_Present(objective_id, state, title, title_param)
+	if objective_id == nil then
+		return
+	end
 	local formatted_title = nil
 	if title_param ~= nil then
 		formatted_title = Loc_FormatText(title, title_param)		
@@ -79,7 +82,8 @@ function AGS_Objectives_Present(objective_id, state, title, title_param)
 	if state ~= nil then
 		Obj_SetState(objective_id, state)
 	end
-	Obj_CreatePopup(objective_id, formatted_title)	
+	-- The final argument overrides the popup template. An empty string uses the objective's template.
+	Obj_CreatePopup(objective_id, formatted_title, "")
 end
 
 function AGS_Objectives_SetColorProgress(objective, state, color, progress_percentage)
