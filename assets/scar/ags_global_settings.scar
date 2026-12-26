@@ -73,7 +73,7 @@ AGS_GS_COLOR_GREY = 9 -- Monsoon/Natural Grey
 -- Local player should never change. And be ready after Initialization Phase.
 -- Local player is used for UI & visual logic. Gameplay logic should never use it as it will cause desync.
 AGS_GS_LOCAL_PLAYER = nil
-AGS_GLOBAL_SETTINGS_BUILD = "4.2.1.0"
+AGS_GLOBAL_SETTINGS_BUILD = "0.1.1-dev"
 AGS_GLOBAL_SETTINGS_MODULE = "AGS_GlobalSettings"
 AGS_GLOBAL_SETTINGS = {
 	Annihilation = true, -- Player loses everything. 
@@ -147,6 +147,7 @@ AGS_GLOBAL_SETTINGS = {
 	MaximumPopulation = 200,
 	AdditionalHouseCapacity = 0,
 	StartingVillagers = 6,
+	UsePrefabVillagers = true,
 	StartingKeeps = 0,
 	EarlyMarket = false,
 	NoDock = false,
@@ -1021,6 +1022,12 @@ function AGS_GlobalSettings_SetAdditionalHouseCapacity(additional_house_capactit
 end
 
 function AGS_GlobalSettings_SetStartingVillagers(starting_villagers)
+	AGS_GLOBAL_SETTINGS.UsePrefabVillagers = starting_villagers.enum_items.starting_villagers_default ~= nil
+		and starting_villagers.enum_value == starting_villagers.enum_items.starting_villagers_default
+	if AGS_GLOBAL_SETTINGS.UsePrefabVillagers then
+		AGS_GLOBAL_SETTINGS.StartingVillagers = 6
+		return
+	end
 	if starting_villagers.enum_value == starting_villagers.enum_items.starting_villagers_0 then
 		AGS_GLOBAL_SETTINGS.StartingVillagers = 0
 	elseif starting_villagers.enum_value == starting_villagers.enum_items.starting_villagers_1 then

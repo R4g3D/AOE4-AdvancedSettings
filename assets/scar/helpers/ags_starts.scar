@@ -12,6 +12,36 @@
 -- Functions:
 ---------------------------------------------------------------------------------------------------
 -- Requires corresponding module to be present.
+function AGS_Starts_AdjustPrefabVillagers()
+	if AGS_GLOBAL_SETTINGS.UsePrefabVillagers then
+		return
+	end
+	for _, player in pairs(PLAYERS) do
+		local group = Player_GetSquadsFromType(player.id, AGS_BP_VILLAGER)
+		local count = group and SGroup_CountSpawned(group) or 0
+		local delta = AGS_GLOBAL_SETTINGS.StartingVillagers - count
+		if delta > 0 then
+			local villager = count > 0 and SGroup_GetSpawnedSquadAt(group, 1)
+			local blueprint = villager and Squad_GetBlueprint(villager)
+				or AGS_GetCivilizationUnit(player.raceName, AGS_BP_VILLAGER)
+			AGS_SpawnSquad(player.id, AGS_SGroupName(player.id, AGS_BP_VILLAGER), blueprint,
+				AGS_Starts_GetStartPosition(player.id), World_Pos(0, 0, -10), delta)
+		elseif delta < 0 then
+			-- Destruction updates the group, so select all victims before removing any of them.
+			local squads = {}
+			for index = 1, -delta do
+				local squad = SGroup_GetSpawnedSquadAt(group, index)
+				if squad then
+					table.insert(squads, squad)
+				end
+			end
+			for _, squad in ipairs(squads) do
+				Squad_Destroy(squad)
+			end
+		end
+	end
+end
+
 function AGS_Starts_GetStartPosition(player_id)
 	if AGS_GLOBAL_SETTINGS.Settlement == AGS_GS_SETTLEMENT_SETTLED and AGS_GLOBAL_SETTINGS.UsingPrefabStart then
 		local group = Player_GetEntitiesFromType(player_id, AGS_BP_TC_CAPITAL)

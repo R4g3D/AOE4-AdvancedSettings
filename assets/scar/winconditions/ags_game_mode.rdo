@@ -10046,6 +10046,7 @@
 								<DataProperty Name="#BaseTypes" Type="String" Value="WinCondition::OptionUIDescriptor#0|"/>
 								<DataProperty Name="m_key" Type="String" Value="option_match_setting_starting_villagers"/>
 								<DataProperty Name="m_enumItems" Type="Object">
+									<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">8558402109206250000</DataValue>
 									<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">9047475417444466841</DataValue>
 									<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">1196805006008106181</DataValue>
 									<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">12877370793826489436</DataValue>
@@ -10484,6 +10485,33 @@
 												<DataProperty Name="m_modPart0" Type="UInt32" Value="1154178470"/>
 												<DataProperty Name="m_modPart1" Type="UInt32" Value="1244505374"/>
 												<DataProperty Name="m_locStringKey" Type="Int32" Value="183"/>
+											</DataObject>
+										</DataProperty>
+										<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+										<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+									</DataObject>
+									<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="8558402109206250000" OwnerId="16283934805682962123">
+										<DataProperty Name="m_key" Type="String" Value="starting_villagers_default"/>
+										<DataProperty Name="m_feSummaryName" Type="Object">
+											<DataValue Name="util::ReflectLocString">8558402109206250001</DataValue>
+											<!--WinCondition/WinCondition::OptionsUIDescriptor/WinCondition::OptionSectionUIDescriptor/WinCondition::EnumerationOptionUIDescriptor/WinCondition::OptionEnumItemUIDescriptor/util::ReflectLocString/-->
+											<DataObject Name="" Type="util::ReflectLocString" Id="8558402109206250001" OwnerId="8558402109206250000">
+												<DataProperty Name="m_modPart2" Type="UInt32" Value="2976950434"/>
+												<DataProperty Name="m_modPart3" Type="UInt32" Value="659127916"/>
+												<DataProperty Name="m_modPart0" Type="UInt32" Value="1154178470"/>
+												<DataProperty Name="m_modPart1" Type="UInt32" Value="1244505374"/>
+												<DataProperty Name="m_locStringKey" Type="Int32" Value="413"/>
+											</DataObject>
+										</DataProperty>
+										<DataProperty Name="m_feName" Type="Object">
+											<DataValue Name="util::ReflectLocString">8558402109206250002</DataValue>
+											<!--WinCondition/WinCondition::OptionsUIDescriptor/WinCondition::OptionSectionUIDescriptor/WinCondition::EnumerationOptionUIDescriptor/WinCondition::OptionEnumItemUIDescriptor/util::ReflectLocString/-->
+											<DataObject Name="" Type="util::ReflectLocString" Id="8558402109206250002" OwnerId="8558402109206250000">
+												<DataProperty Name="m_modPart2" Type="UInt32" Value="2976950434"/>
+												<DataProperty Name="m_modPart3" Type="UInt32" Value="659127916"/>
+												<DataProperty Name="m_modPart0" Type="UInt32" Value="1154178470"/>
+												<DataProperty Name="m_modPart1" Type="UInt32" Value="1244505374"/>
+												<DataProperty Name="m_locStringKey" Type="Int32" Value="413"/>
 											</DataObject>
 										</DataProperty>
 										<DataProperty Name="m_isDefaultValue" Type="Bool" Value="true"/>
