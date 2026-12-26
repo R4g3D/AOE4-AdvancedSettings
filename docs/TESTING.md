@@ -27,7 +27,7 @@ On Windows Steam `17.1.12465`, the editor packaged and installed the updated `1.
 | --- | --- |
 | Clean packaging and install | The official Editor built the Sacred Site fix. The installed package is the only local package, and its checksum matches the verified archive. |
 | Client registration and publishing preview | The earlier `1.0.0` candidate loaded the same release UUID and all five descriptors. Mod Manager and Mod Publisher both displayed **Game Mode**. The Publisher preview showed the new cover and the versioned description. |
-| Skirmish | The earlier candidate opened Game Setup and started a match. It then hit a [Sacred Site fatal](COMPATIBILITY.md#sacred-sites-during-a-treaty). A live retest of the fix and the 10× deposit check remain pending. |
+| Skirmish | The patched candidate started on Mongolian Heights (seed `1384593990`) with one human, two AI, Religious victory, a 30-minute treaty, and 100× deposits. The log shows about 3 minutes 10 seconds of play without a SCAR fatal before the player left. Treaty expiry and the 10× deposit check remain pending. |
 | Multiplayer | The consolidated live 2v2 remains pending. The [historical incident report](MULTIPLAYER-INCIDENTS.md) records the two original fatal startup paths and their exact source locations. |
 | Save and restore | The mocked restore check passed. In-game save and restore remains pending. |
 

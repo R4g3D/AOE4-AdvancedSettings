@@ -26,7 +26,7 @@ On Windows Steam `17.1.12465`, the original local `1.0.0` candidate paused a Mon
 
 The stack points to `AGS_Religious_UpdateSacredSiteObjectives` at line 217 of the original candidate's `ags_religious.scar`, called by `AGS_Religious_OnTimerTick` at line 124. The treaty starts before the Religious module's `OnPlay` delegate. That delegate disables site capture, but the scheduled objective update still asks the engine for progress. The stack identifies a Sacred Site query. The log does not identify which entity the engine rejected or establish that deposits scaled correctly.
 
-The Religious and City States victory modules now suspend site updates and capture events during the treaty, filter their initial site lists to strategic points, and validate the live entity before querying capture progress. The mock regression checks treaty startup, expiry, and missing or changed entity handles. The same match setup still needs an in-engine retest.
+The Religious and City States victory modules now suspend site updates and capture events during the treaty, filter their initial site lists to strategic points, and validate the live entity before querying capture progress. The mock regression checks treaty startup, expiry, and missing or changed entity handles. In the local Mongolian Heights retest (seed `1384593990`), the patched candidate ran for about 3 minutes 10 seconds with Religious victory, a 30-minute treaty, and 100× deposits before the player left. The log contains no SCAR fatal during that match. Live treaty expiry and the later capture path remain pending.
 
 ## Limits to verify in a match
 
