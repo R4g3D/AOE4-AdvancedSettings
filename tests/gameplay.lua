@@ -3,6 +3,8 @@ local modules = {}
 function Core_RegisterModule(name) modules[name] = true end
 function Core_UnregisterModule(name) modules[name] = false end
 function AGS_Print() end
+function AGS_Log() end
+function Util_PrintObject() end
 function import() end
 
 local function equal(actual, expected, description)
@@ -98,9 +100,11 @@ testRates(1.5, 5, 5, 1.5)
 local events = {}
 local world = {}
 local writeCount = 0
-GE_EntitySpawn, GE_ResourceEnabled, GE_EntityKilled = 1, 2, 3
+-- Retail 17.1.12465 lists GE_ResourceEnabled in scardocs but does not export it to this mode.
+GE_EntitySpawn, GE_EntityKilled = 1, 3
 function Rule_Exists(callback) return events[callback] ~= nil end
 function Rule_AddGlobalEvent(callback, event)
+	assert(type(event) == "number", "missing event constant")
 	assert(events[callback] == nil, "event registered twice")
 	events[callback] = event
 end
@@ -117,7 +121,7 @@ function Entity_GetRemainingResourceDepositAmount(entity) return entity.amount e
 function Entity_SetRemainingResourceDepositAmount(entity, value)
 	writeCount = writeCount + 1
 	entity.amount = value
-	AGS_ResourceDeposits_OnEnabled({entity = entity})
+	AGS_ResourceDeposits_OnSpawn({entity = entity})
 end
 
 local gold = {id = 1, types = {resource = true}, amount = 4000}
@@ -144,14 +148,14 @@ AGS_ResourceDeposits_OnSpawn({entity = gold})
 equal(gold.amount, 39500, "restored and respawned deposit")
 local sheep = {id = 5, types = {animal_gatherable = true}, amount = 250}
 AGS_ResourceDeposits_OnSpawn({entity = sheep})
-AGS_ResourceDeposits_OnEnabled({entity = sheep})
+AGS_ResourceDeposits_OnSpawn({entity = sheep})
 equal(sheep.amount, 2500, "new sheep")
 equal(writeCount, 3, "only eligible new deposits were changed")
 AGS_ResourceDeposits_OnGameOver()
 equal(next(events), nil, "registered events removed")
 AGS_RESOURCE_DEPOSITS_SCALED = nil
 AGS_ResourceDeposits_OnGameRestore()
-AGS_ResourceDeposits_OnEnabled({entity = gold})
+AGS_ResourceDeposits_OnSpawn({entity = gold})
 equal(next(events), nil, "missing restore history leaves event processing disabled")
 equal(gold.amount, 39500, "missing restore history leaves saved deposits alone")
 
@@ -159,12 +163,76 @@ dofile("assets/scar/helpers/ags_blueprints.scar")
 function BP_GetEntityBlueprint(name) return name end
 function BP_GetSquadBlueprint(name) return name end
 function Cardinal_TypeToBlueprint_Init() end
-function Cardinal_TypeToBlueprint_GetCivData(civ) return civ == "jin_dynasty" end
+function Cardinal_TypeToBlueprint_GetCivData(civ) return civ == "test_discovered_race" end
 function Cardinal_ConvertTypeToEntityBlueprint(kind, civ) return civ .. "/" .. kind end
 function Cardinal_ConvertTypeToSquadBlueprint(kinds, civ) return civ .. "/" .. table.concat(kinds, "/") end
 equal(AGS_GetCivilizationUnit("abbasid", AGS_BP_VILLAGER), "unit_villager_1_abb", "legacy villager")
-equal(AGS_GetCivilizationUnit("jin_dynasty", AGS_BP_VILLAGER), "jin_dynasty/villager/scar_age1", "dynamic villager")
-equal(AGS_GetCivilizationEntity("jin_dynasty", AGS_BP_TC), "jin_dynasty/town_center_non_capital", "dynamic secondary TC")
+equal(AGS_GetCivilizationUnit("test_discovered_race", AGS_BP_VILLAGER), "test_discovered_race/villager/scar_age1", "dynamic villager")
+equal(AGS_GetCivilizationEntity("test_discovered_race", AGS_BP_TC), "test_discovered_race/town_center_non_capital", "dynamic secondary TC")
 equal(AGS_GetCivilizationEntity("unknown", AGS_BP_TC), nil, "unknown race")
+
+local villages = {11, 12, 13, 14, 15}
+local deployed
+PLAYERS = {{id = 1, raceName = "jin_dynasty"}}
+function Player_GetSquadsFromType() return villages end
+function SGroup_CountSpawned(group) return #group end
+function SGroup_GetSpawnedSquadAt(group, index) return group[index] end
+function Squad_GetBlueprint() return "existing map villager" end
+function Player_GetEntitiesFromType() return nil end
+function World_Pos(x, y, z) return {x = x, y = y, z = z} end
+function Player_GetStartingPosition() return World_Pos(100, 0, 100) end
+function AGS_SpawnSquad(_, _, blueprint, _, _, count) deployed = {blueprint, count} end
+function Squad_Destroy(squad)
+	for index, existing in ipairs(villages) do
+		if existing == squad then
+			table.remove(villages, index)
+			return
+		end
+	end
+	error("Attempted to destroy an unknown villager")
+end
+dofile("assets/scar/helpers/ags_starts.scar")
+local villagerChoices = {starting_villagers_default = 21, starting_villagers_2 = 2, starting_villagers_6 = 6}
+AGS_GlobalSettings_SetStartingVillagers({enum_items = villagerChoices, enum_value = 21})
+AGS_Starts_AdjustPrefabVillagers()
+equal(#villages, 5, "default preserves civilisation's prefab villagers")
+equal(deployed, nil, "default never spawns villagers")
+AGS_GlobalSettings_SetStartingVillagers({enum_items = villagerChoices, enum_value = 6})
+AGS_Starts_AdjustPrefabVillagers()
+equal(deployed[1], "existing map villager", "adds the same villager type as the prefab")
+equal(deployed[2], 1, "explicit six adds one villager")
+AGS_GlobalSettings_SetStartingVillagers({enum_items = villagerChoices, enum_value = 2})
+AGS_Starts_AdjustPrefabVillagers()
+equal(table.concat(villages, ","), "14,15", "removal handles shifting squad indices")
+
+local popup
+function Loc_FormatText(title, value) return value and title .. " " .. value or title end
+function Obj_SetState(id, state) popup = {id, state} end
+function Obj_CreatePopup(id, title, template)
+	equal(id, popup[1], "popup objective")
+	popup[3], popup[4] = title, template
+end
+dofile("assets/scar/coreconditions/ags_conditions_objectives.scar")
+AGS_Objectives_Present(37, 2, "Treaty expired")
+equal(popup[2], 2, "objective completion state")
+equal(popup[3], "Treaty expired", "formatted popup")
+equal(popup[4], "", "third popup argument retains default template")
+
+dofile("assets/scar/conditions/ags_treaty.scar")
+local steps = {}
+local function step(value) table.insert(steps, value) end
+function AGS_Treaty_EnableFighting() step("restore") end
+function AGS_Treaty_CompleteObjective() step("popup") end
+function AGS_Treaty_RemoveObjective() step("remove") end
+function Core_CallDelegateFunctions() step("notify") end
+AGS_GLOBAL_SETTINGS.TreatySettings.ChangeRelations = true
+AGS_Treaty_StartWar()
+equal(table.concat(steps, ","), "restore,notify,popup,remove", "treaty restores relationships before presentation")
+
+dofile("assets/scar/gameplay/ags_wonder_scale_cost.scar")
+AGS_GLOBAL_SETTINGS.WonderSettings.ScaleCost = 0
+equal(AGS_WonderScaleCost_CalculateCost({food = 6000, wood = 6000, gold = 6000, stone = 6000}, 2), -0.5, "standard wonder")
+equal(AGS_WonderScaleCost_CalculateCost({food = 8000, wood = 8000, gold = 8000, stone = 0}, 2), -0.5, "three-resource wonder")
+equal(AGS_WonderScaleCost_CalculateCost({food = 0, wood = 0, gold = 0, stone = 0}, 2), 0, "free wonder")
 
 print("Gameplay checks passed (mocked SCAR engine).")

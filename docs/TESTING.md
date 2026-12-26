@@ -15,9 +15,20 @@ The descriptor check reads the project GUID, structural RDO references, declared
 
 ## Latest verified build
 
-On Windows Steam `17.1.12465`, the editor packaged Advanced Settings and the game loaded all five game-mode descriptors. My Mods displayed separate entries for the local Advanced Settings and the published Advanced Game Settings. All 98 SCAR files parsed, the project check passed for six locales, and the mocked gameplay fixture passed. In-match testing is pending.
+On Windows Steam `17.1.12465`, the editor packaged and installed `0.1.1-dev`. All 98 SCAR files parsed, the project check passed for five modes and six locales, and the mocked regression checks passed. Installed archive SHA-256 `534F0303D287EAA4A1CAC93CA328C1A1A2200D395611480B9860881E34973ABA`.
 
-Installed archive SHA-256 `698B91899B9D39538A70011AE4A1DD22FD74D0C530111784A8BEF0BB866A1A0C`.
+The previous build loaded all five game-mode descriptors and appeared as a separate entry in My Mods. Its first 10× match stopped during deposit event registration. A match with the corrected package is still needed.
+
+## Consolidated compatibility test
+
+Restart the clients so they load the new local archive. Use the same game build and byte-identical package on both PCs. The official guide covers local skirmishes and distribution of published mods. Verify local package selection on both peers before starting the private lobby. [Testing a Mod](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod) · [Publishing and Using Mods](https://support.ageofempires.com/hc/en-us/articles/4416968609044-Publishing-and-Using-Mods)
+
+Run one private Standard match with two human teammates against two AI opponents. Choose a stock map such as Dry Arabia, normal settlement, default starting villagers, maximum population 600, a three-minute treaty, 10× deposits, and the default gathering and starting-resource multipliers. This uses the new deposit code directly on current blueprints. If the game excludes unpublished modes from multiplayer, record that lobby behaviour and run the same settings as a local skirmish for gameplay evidence.
+
+1. Note the selected civilisations and confirm that both human players see terrain and starting units and can move a villager.
+2. Hover a known 4,000 gold deposit and check that it reports 40,000. Verify its peers see the same quantity. Check a nearby tree or berry bush at the same time.
+3. Let both opposing AIs gather, build and train units. Check that combat is blocked during the treaty, the timer expires cleanly, teams are restored, and normal combat becomes possible. Record each player's usable cap and the 600 lobby maximum. Reaching 600 units can be tested independently if the game ends first.
+4. If the match fails, record its approximate time and capture each client’s first fatal SCAR stack, the `[Advanced Settings]` stage messages, and any later sync error. Collect `warnings.log`, the matching timestamped `LogFiles` folder including `scarlog.txt` if present, and that match’s `DataCRC*.txt` if generated.
 
 ## Baseline smoke test
 

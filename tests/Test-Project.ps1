@@ -26,7 +26,7 @@ foreach ($locale in $locales) {
         }
         $localeIds[$locale][$row.ID] = $true
     }
-    foreach ($id in 397..412) {
+    foreach ($id in 397..413) {
         if (-not $localeIds[$locale].ContainsKey([string]$id)) {
             throw "Missing new localisation key $id in $csv."
         }
@@ -111,6 +111,17 @@ foreach ($file in $rdos) {
     }
     if ($file.BaseName -eq 'ags_game_mode' -and $keys.Value -notcontains 'max_population_600') {
         throw 'Standard is missing the 600 maximum population option.'
+    }
+    if ($file.BaseName -eq 'ags_game_mode') {
+        $villagers = $data.SelectSingleNode('//DataProperty[@Name="m_key" and @Value="option_match_setting_starting_villagers"]').ParentNode
+        $values = @($villagers.SelectNodes('DataProperty[@Name="m_enumItems"]/DataObject'))
+        $default = @($values | Where-Object { $_.SelectSingleNode('DataProperty[@Name="m_isDefaultValue"]').Value -eq 'true' })
+        if ($default.Count -ne 1 -or $default[0].SelectSingleNode('DataProperty[@Name="m_key"]').Value -ne 'starting_villagers_default') {
+            throw 'Standard should default to the civilisation prefab villager count.'
+        }
+        if ($values.Count -lt 2 -or -not $villagers.SelectSingleNode('.//DataProperty[@Name="m_key" and @Value="starting_villagers_6"]')) {
+            throw 'Standard should retain an explicit six-villager option.'
+        }
     }
 }
 Write-Output "Project checks passed for $($modes.Count) modes, $($locales.Count) locales and $($scars.Count) SCAR files."

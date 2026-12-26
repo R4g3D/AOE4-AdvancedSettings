@@ -25,9 +25,11 @@ The five reflected [win condition descriptors](../assets/scar/winconditions/) se
 | Population | `ags_population_capacity.scar` applies player modifiers for minimum and maximum capacity. Standard exposes both, including 600 maximum. `ags_house_modifier.scar` adds optional extra housing capacity by tracking house creation and loss. City States sets its own limits. |
 | Gathering and other rates | `ags_game_rates.scar` applies one harvest factor per resource and entity type. The gathering multiplier takes precedence above 1×. `ags_handicaps.scar` has separate economic modifiers for gathering, carry capacity and trade. |
 | Starting stockpiles | `ags_starting_resources.scar` writes the selected preset, then scales the four live stockpiles before Nomad settlement captures them for its starting trickle. Normal takes its amounts from the game. Tournament balance grants starting bonuses in `OnStarting`. |
-| Deposits | `ags_resource_deposits.scar` scans once at `OnPlay` when enabled and then handles spawn, resource-enabled and harvestable-animal death events. A simulation table keyed by entity ID records successful applications. Restore checks for that history and resumes event processing when it is available. |
+| Deposits | `ags_resource_deposits.scar` scans once at `OnPlay` when enabled and then handles entity spawn and harvestable-animal death events. A simulation table keyed by entity ID records successful applications. Restore checks for that history and resumes event processing when it is available. |
 | Treaty | `ags_treaty.scar` sets the timer, calls diplomacy to back up directed relations and ally players, and restores saved relations at expiry. The treaty uses the simulation timer and a one-second update rule. |
 | AI | `ags_ai.scar` handles existing takeover and match-specific adjustments. Player-scoped economic and population modules use the shared player list. |
+
+Standard’s default villager option preserves the map prefab. Explicit counts use the first spawned villager’s blueprint when there is one, and select squads before deleting them. Other starting assets stay in place for a normal prefab start. City States and tree bombardment look up nearby neutral entities independently of the viewing client.
 
 ## Localisation and fork identity
 

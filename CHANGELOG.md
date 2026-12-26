@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1-dev
+
+- Fixed the 10× deposit startup crash caused by an unavailable retail SCAR event.
+- Fixed the objective popup signature used by treaty expiration and victory or defeat. Treaty expiration restores relationships before showing the popup.
+- Preserved civilisation-specific prefab villagers under the Standard default and made explicit count changes use the existing villager blueprint and stable squad selection.
+- Integrated verified starting blueprint updates from Joshua Sachtleben’s fork. Added verified Scots and Vikings starts and newer City States themes.
+- Read wonder prices from their actual blueprints and made neutral terrain queries independent of the local client.
+- Added startup diagnostics and regression checks for the crash, treaty, prefab villager adjustment and wonder scaling.
+
 ## 0.1.0-dev
 
 - Renamed the fork to Advanced Settings, assigned a separate mod ID and repaired the Traditional Chinese and Russian localisation inputs.
