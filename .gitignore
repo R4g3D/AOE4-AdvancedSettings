@@ -1,3 +1,17 @@
 .aoe4/*
 cache/*
 archives/*
+node_modules/
+dist/
+*.sga
+burn.log
+scarlog.txt
+warnings.log
+DataCRC*.txt
+*.dmp
+LogFiles/
+.env
+.env.*
+/.vscode/
+Thumbs.db
+.DS_Store

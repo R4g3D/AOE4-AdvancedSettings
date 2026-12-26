@@ -8,7 +8,9 @@ param(
 
     [switch]$Install,
 
-    [string]$LocalModsDirectory
+    [string]$LocalModsDirectory,
+
+    [string]$ReleaseDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +31,17 @@ if ($ProjectPath) {
 }
 if ($project.PSIsContainer -or $project.Extension -ne '.aoe4mod') {
     throw 'ProjectPath must point to an .aoe4mod project file.'
+}
+
+[xml]$definition = [IO.File]::ReadAllText($project.FullName)
+$modId = [guid]$definition.Mod.ID
+if ($ReleaseDirectory) {
+    $assetDirectory = Join-Path $project.DirectoryName $definition.Mod.DataGenericPath
+    $settings = [IO.File]::ReadAllText((Join-Path $assetDirectory 'scar/ags_global_settings.scar'))
+    $releaseVersion = [regex]::Match($settings, '(?m)^AGS_GLOBAL_SETTINGS_BUILD = "((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))"\r?$')
+    if (-not $releaseVersion.Success) {
+        throw 'A release package requires a stable version in AGS_GLOBAL_SETTINGS_BUILD.'
+    }
 }
 
 if ($Install -and -not $LocalModsDirectory) {
@@ -75,8 +88,19 @@ Write-Host "Built $($package.FullName)"
 Write-Host "Burn log $log"
 
 if ($Install) {
-    $destination = New-Item -Path (Join-Path $LocalModsDirectory $project.BaseName) -ItemType Directory -Force
+    $installName = '{0} ({1})' -f $project.BaseName, $modId.ToString('N').Substring(0, 8)
+    $destination = New-Item -Path (Join-Path $LocalModsDirectory $installName) -ItemType Directory -Force
     $installed = Join-Path $destination.FullName $package.Name
     Copy-Item -LiteralPath $package.FullName -Destination $installed -Force
     Write-Host "Installed $installed"
+}
+
+if ($ReleaseDirectory) {
+    $release = New-Item -Path $ReleaseDirectory -ItemType Directory -Force
+    $releaseName = '{0}-v{1}.sga' -f $package.BaseName, $releaseVersion.Groups[1].Value
+    $releasePath = Join-Path $release.FullName $releaseName
+    Copy-Item -LiteralPath $package.FullName -Destination $releasePath
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $releasePath).Hash.ToLowerInvariant()
+    [IO.File]::WriteAllText("$releasePath.sha256", "$hash  $releaseName`n", [Text.Encoding]::ASCII)
+    Write-Host "Release package $releasePath"
 }

@@ -1,0 +1,12 @@
+# Contributing to Advanced Settings
+
+Read the [architecture guide](docs/ARCHITECTURE.md) and [compatibility notes](docs/COMPATIBILITY.md) before changing SCAR, reflected objects, or lobby options. Keep existing lobby option keys and defaults stable. Check engine API signatures and identifiers against the installed game. Keep simulation changes independent of the viewing client and describe whether any new feature has run in the game.
+
+Run the [validation commands](docs/TESTING.md#automated-checks) and explain which checks apply in the pull request. Follow the [troubleshooting guide](docs/TROUBLESHOOTING.md) when submitting logs. For localisation, edit the CSV for the intended locale and retain the numeric IDs. The English table is the reference for key meanings. [Upstream localisation guide](https://github.com/Woprok/AOE4-AdvancedGameSettings/blob/master/resources/GUIDE%20TO%20NEW%20LOCALIZATION.png)
+
+## Attribution and assets
+
+- Preserve the existing copyright notices and contributor history. Woprok created the original mod, Joshua Sachtleben maintained the reference fork, and R4g3D maintains Advanced Settings. Existing Relic notices and translation credits, including w3k5’s Russian translation credit, remain in the source. [Original](https://github.com/Woprok/AOE4-AdvancedGameSettings) · [Reference](https://github.com/joshuasachtleben/AOE4-AdvancedGameSettings)
+- The release cover was created for this fork with the built-in OpenAI image generator. It depicts an original fortress and uses the title Advanced Settings. It uses no game logos or existing franchise artwork. The old logo, layered cover templates and localisation screenshot are historical upstream references with no separate redistribution licence verified. They are excluded from tag source archives and are outside the Content Editor build inputs.
+- The SCAR uses the installed game’s APIs, blueprint identifiers and runtime assets. The release archive includes the fork’s scripts, mode configuration, text and original cover. The game archives and the Content Editor are supplied by the game installation. The optional Fengari test dependency is fetched for validation and is outside the mod archives.
+- Contributions to this repository are distributed under [GPL version 3](LICENSE.md). Include the source and build inputs for contributed assets. Document any separate licences or permissions before adding external art, fonts or code.

@@ -36,7 +36,7 @@ AGS_OBJECTIVES_WONDER = {
 	-- "Build a Wonder"
 	title = "$11159068", 
 	-- "Failed to hold the wonder."
-	title_lost = "$44cb5da6a51e4a2da2a870b16c7e4927:277",
+	title_lost = "$19c4af321e5b4fd6aad11e10d013878d:277",
 	description = Loc_Empty(),
 	icon = "icons\\races\\common\\victory_conditions\\victory_condition_wonder",
 	data_template = "WonderObjectiveTemplate",
@@ -49,7 +49,7 @@ AGS_OBJECTIVES_WONDER = {
 
 AGS_NOTIFICATIONS_WONDER = {
 	-- "%1PLAYER_NAME% couldn't withstand the glory of the wonder"
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:274",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:274",
 	sfx = nil,	
 }
 
@@ -63,7 +63,7 @@ AGS_NOTIFICATIONS_WONDER_ATTACKED = {
 
 AGS_NOTIFICATIONS_WONDER_CONSTRUCTION = {
 	-- "Building a Wonder"
-	self_action = "$44cb5da6a51e4a2da2a870b16c7e4927:275",
+	self_action = "$19c4af321e5b4fd6aad11e10d013878d:275",
 	-- "%1PLAYER_NAME% is building a Wonder"
 	ally_action = 11159074,
 	-- "%1PLAYER_NAME% is building a Wonder"

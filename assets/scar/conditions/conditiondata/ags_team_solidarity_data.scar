@@ -10,11 +10,11 @@
 AGS_OBJECTIVES_TEAMSOLIDARITY = {
 	reason = AGS_WR_TEAM_SOLIDARITY,
 	-- Protect your teammates.
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:230",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:230",
 	-- "Failed to protect %1PLAYER_NAME%."
-	title_lost = "$44cb5da6a51e4a2da2a870b16c7e4927:257",
+	title_lost = "$19c4af321e5b4fd6aad11e10d013878d:257",
 	-- "All other teams crumbled."
-	title_victory = "$44cb5da6a51e4a2da2a870b16c7e4927:258",
+	title_victory = "$19c4af321e5b4fd6aad11e10d013878d:258",
 	description = Loc_Empty(),
 	icon = "icons\\objectives\\objectives_generic",
 	data_template = DT_PRIMARY_DEFAULT,
@@ -27,6 +27,6 @@ AGS_OBJECTIVES_TEAMSOLIDARITY = {
 
 AGS_NOTIFICATIONS_TEAM_SOLIDARITY = {
 	-- "%1PLAYER_NAME% surrendered in solidarity with his teammate"
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:231",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:231",
 	sfx = nil,	
 }

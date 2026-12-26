@@ -1,0 +1,4 @@
+# Historical upstream artwork is not an input to the release package.
+/resources/default_aoe_logo.png export-ignore
+/resources/*.xcf export-ignore
+"/resources/GUIDE TO NEW LOCALIZATION.png" export-ignore

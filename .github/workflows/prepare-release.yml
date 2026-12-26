@@ -1,0 +1,35 @@
+name: Prepare tagged source release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+
+  prepare:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare source and release notes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release-version.js prepare "$RELEASE_TAG" dist
+          git archive --format=zip --prefix="AOE4-AdvancedSettings-$RELEASE_TAG/" --output="dist/AOE4-AdvancedSettings-$RELEASE_TAG-source.zip" HEAD
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Advanced-Settings-release-preparation
+          path: dist/*
+          if-no-files-found: error

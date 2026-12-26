@@ -10,7 +10,7 @@
 AGS_OBJECTIVES_ELIMINATION = {
 	reason = AGS_WR_ELIMINATION,
 	-- "Prevail until the end."
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:253",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:253",
 	description = Loc_Empty(),
 	icon = "icons\\objectives\\objectives_generic",
 	data_template = DT_PRIMARY_DEFAULT,

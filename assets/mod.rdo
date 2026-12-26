@@ -5,10 +5,10 @@
 			<DataValue Name="util::ReflectLocString">4950485878857785491</DataValue>
 			<!--Advanced Settings/util::ReflectLocString/-->
 			<DataObject Name="" Type="util::ReflectLocString" Id="4950485878857785491" OwnerId="9371442999237507302">
-				<DataProperty Name="m_modPart2" Type="UInt32" Value="2976950434"/>
-				<DataProperty Name="m_modPart3" Type="UInt32" Value="659127916"/>
-				<DataProperty Name="m_modPart0" Type="UInt32" Value="1154178470"/>
-				<DataProperty Name="m_modPart1" Type="UInt32" Value="1244505374"/>
+				<DataProperty Name="m_modPart2" Type="UInt32" Value="270455210"/>
+				<DataProperty Name="m_modPart3" Type="UInt32" Value="2374439888"/>
+				<DataProperty Name="m_modPart0" Type="UInt32" Value="432320306"/>
+				<DataProperty Name="m_modPart1" Type="UInt32" Value="1339432539"/>
 				<DataProperty Name="m_locStringKey" Type="Int32" Value="2"/>
 			</DataObject>
 		</DataProperty>
@@ -16,10 +16,10 @@
 			<DataValue Name="util::ReflectLocString">11584670279372945104</DataValue>
 			<!--Advanced Settings/util::ReflectLocString/-->
 			<DataObject Name="" Type="util::ReflectLocString" Id="11584670279372945104" OwnerId="9371442999237507302">
-				<DataProperty Name="m_modPart2" Type="UInt32" Value="2976950434"/>
-				<DataProperty Name="m_modPart3" Type="UInt32" Value="659127916"/>
-				<DataProperty Name="m_modPart0" Type="UInt32" Value="1154178470"/>
-				<DataProperty Name="m_modPart1" Type="UInt32" Value="1244505374"/>
+				<DataProperty Name="m_modPart2" Type="UInt32" Value="270455210"/>
+				<DataProperty Name="m_modPart3" Type="UInt32" Value="2374439888"/>
+				<DataProperty Name="m_modPart0" Type="UInt32" Value="432320306"/>
+				<DataProperty Name="m_modPart1" Type="UInt32" Value="1339432539"/>
 				<DataProperty Name="m_locStringKey" Type="Int32" Value="1"/>
 			</DataObject>
 		</DataProperty>

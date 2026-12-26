@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a new option or improvement for Advanced Settings.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe the match, workflow or problem that motivates the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: Proposed behaviour
+      description: Describe the affected modes, default, options, and expected effect on team games or AI where relevant.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant game build, mod version and civilisations

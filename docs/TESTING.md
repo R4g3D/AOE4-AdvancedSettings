@@ -1,6 +1,6 @@
 # Validation
 
-Run tests with the current game and Content Editor, and record the mod commit, package SHA-256, game build, active mod and tuning pack, game mode, map, seed, speed, civilisation and team assignments, and the result. Use a single build per comparison. See [build and installation](BUILD.md).
+Run tests with the current game and Content Editor, and record the mod commit, package SHA-256, game build, active mod and tuning pack, game mode, map, seed, speed, civilisation and team assignments, and the result. Use a single build per comparison. See [build and installation](BUILDING.md).
 
 ## Automated checks
 
@@ -8,8 +8,10 @@ From the repository root, run the descriptor test in PowerShell and the game-dat
 
 ```powershell
 $game = 'D:\SteamLibrary\steamapps\common\Age of Empires IV'
-npm.cmd install --prefix cache/validation fengari
+npm.cmd install --prefix cache/validation --ignore-scripts fengari@0.1.5
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tests\Test-Project.ps1
+node scripts/release-version.js check
+node tests/check-game.js --source-only cache/validation/node_modules/fengari
 node tests/check-game.js $game cache/validation/node_modules/fengari
 ```
 
@@ -19,14 +21,18 @@ To regenerate the checked-in profile for this release, fetch `buildings/all.json
 
 ## Latest verified build
 
-On Windows Steam `17.1.12465`, the editor packaged and installed `0.1.2-dev`. All 99 SCAR files compiled, 103 imports resolved, all 25 wonders were present, and checks passed for 1,900 research assignments, 189 age items, five modes, six locales, and the mocked gameplay. The build and installed 1,914,558-byte archive matched at SHA-256 `5871EBBB2481C1A508F5E83726A49612EC5B3FAFCC62FAE0375C2F5D23078447`.
+On Windows Steam `17.1.12465`, the editor packaged and installed the `1.0.0` release candidate. The 2,153,523-byte archive has SHA-256 `9717a20d575d63aabb5a5fccf083ec95aa9494fd397382d8f5f4119fb375fc41`. Package validation found the new UUID, embedded version, cover, 99 SCAR scripts, all five Game Mode descriptors, and six locales. Source and archive checks also covered 103 imports, all 25 wonders, 1,900 research assignments and 189 age progression items. The mocked regression suite passed.
+
+The client loaded the release UUID and displayed **Game Mode** in Mod Manager before the last diagnostic-only rebuild. Publisher category, live skirmish, 2v2, and save/restore are separate checks. The [historical incident report](MULTIPLAYER-INCIDENTS.md) records the two original fatal startup paths and their exact source locations.
+
+Actionlint 1.7.12 passed both workflows locally. The GitHub-hosted workflows can run after the branch or release tag is pushed.
 
 An earlier build loaded all five game-mode descriptors and appeared as a separate entry in My Mods. The earlier 10× startup failure is documented in [compatibility](COMPATIBILITY.md#resource-deposit-evidence). The current build's live match result is pending.
 
 ## Consolidated compatibility test
 
-1. Install the byte-identical `0.1.2-dev` archive on both PCs and restart both clients on `17.1.12465`. In a private custom lobby use **Advanced Settings** (Standard), **Dry Arabia**, **Initial Teams**, and **Tuning Pack None**. If the game blocks selection or joining with the local package, record that as the result. [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
-2. Put the two humans on one team as **Scots** and **Vikings** and the two opposing AIs as **Jin Dynasty** and **Golden Horde**, where available in the picker. Use Standard settlement and the default villager count, **600** maximum and **0** minimum population, a **3-minute treaty**, **10× deposits**, **1× gathering**, **1× starting resources**, and **Feudal Technology Age**. Select **Economic** handicaps. Give the AI slots **120%** and **150%** and leave the human slots **Disabled**.
+1. Install the byte-identical `1.0.0` archive on both PCs and restart both clients on `17.1.12465`. If the preview build is also installed, identify the new build by its version and cover before selecting it. In a private custom lobby use **Advanced Settings** (Standard), **Dry Arabia**, **Initial Teams**, and **Tuning Pack None**. If the game blocks selection or joining with the local package, record that as the result. [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
+2. Put the two humans on one team as **Scots** and **Vikings** and the two opposing AIs as **Jin Dynasty** and **Golden Horde**, where available in the picker. Use **Settled** and the default villager count. Set **600** maximum and **0** minimum population, a **3-minute treaty**, **10× deposits**, **1× gathering**, **1× starting resources**, and **Feudal Technology Age**. Turn on **Enforce Colors** to exercise the historical failure path. Select **Economic** handicaps. Give the AI slots **120%** and **150%** and leave the human slots **Disabled**.
 3. On both clients, verify terrain, starting units and villager movement. Check the same unworked mine on both clients. A 4,000 base gold deposit should show 40,000. Check one nearby tree or berry bush as well. Build a Scots Tower House and a Viking Longhouse and confirm that usable housing rises. Record the 600 maximum from the lobby and log. Actual population above 200 is a separate observation if reached in the match.
 4. Watch the AIs build, gather and train through the treaty. Try an ordinary attack order during the treaty and again at expiry. Confirm that both clients see the timer expire, teammates remain allied, opponents become hostile again, and combat proceeds. If practical, finish in the same match and record the victory outcome.
 5. Record the civs, slot assignments, map seed, smoothness on both peers and any differences in deposit amounts. On failure, collect both clients' first SCAR error, `[Advanced Settings]` startup and settings messages, `warnings.log`, the matching `scarlog.txt`, and any `DataCRC*.txt`. Record the approximate match time and last successful action.

@@ -37,7 +37,7 @@ AGS_OBJECTIVES_RELIGIOUS = {
 
 AGS_NOTIFICATIONS_RELIGIOUS = {
 	-- "%1PLAYER_NAME% bowed down before new god"
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:313",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:313",
 	sfx = nil,	
 }
 

@@ -1,8 +1,8 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Mod xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.datacontract.org/2004/07/Essence.Editor.Modding">
 	<DataGenericPath>assets</DataGenericPath>
 	<DataIntermediatePath>cache</DataIntermediatePath>
-	<ID>44cb5da6-a51e-4a2d-a2a8-70b16c7e4927</ID>
+	<ID>19c4af32-1e5b-4fd6-aad1-1e10d013878d</ID>
 	<LocDBPath>locdb\Advanced Settings.locdb</LocDBPath>
 	<Type>Extension</Type>
 </Mod>

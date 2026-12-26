@@ -10,7 +10,7 @@
 AGS_OBJECTIVES_SURRENDER = {
 	reason = AGS_WR_SURRENDER,
 	-- "Fight until the bitter end."
-	title = "$44cb5da6a51e4a2da2a870b16c7e4927:252",
+	title = "$19c4af321e5b4fd6aad11e10d013878d:252",
 	description = Loc_Empty(),
 	icon = "icons\\objectives\\objectives_generic",
 	data_template = DT_PRIMARY_DEFAULT,

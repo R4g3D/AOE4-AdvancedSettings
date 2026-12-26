@@ -1,0 +1,33 @@
+name: Validate sources
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Lua test runtime
+        shell: pwsh
+        run: npm.cmd install --prefix cache/validation --ignore-scripts --no-audit --no-fund fengari@0.1.5
+      - name: Check localisation, identity, modes, and lobby settings
+        shell: powershell
+        run: .\tests\Test-Project.ps1
+      - name: Verify the version used in game and in release metadata
+        run: node scripts/release-version.js check
+      - name: Verify SCAR syntax, imports, civilisation data, and mocked gameplay
+        run: node tests/check-game.js --source-only cache/validation/node_modules/fengari

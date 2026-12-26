@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a build, lobby, gameplay, or multiplayer issue.
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Game build and Advanced Settings version
+      placeholder: "AoE IV 17.1.12465, Advanced Settings 1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Single-player skirmish
+        - Multiplayer custom lobby
+        - Content Editor or Mod Publisher
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Platform, match and lobby settings
+      description: Include platform and store, mode, map and seed, tuning pack, team slots, humans and AI, civilisations, population, multiplier, treaty and handicap settings.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction and result
+      description: Describe the last successful action, approximate match time, what happened, what you expected, and whether both clients saw it.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots and package checksum
+      description: Attach the first relevant SCAR error, startup log lines, warnings.log, matching scarlog.txt, or DataCRC files. Include both clients where available. Remove personal or account information before sharing.

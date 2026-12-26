@@ -2,19 +2,27 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { gameAttributes, readArchiveIndex } = require("./game-archives");
+const { playableCivilisations } = require("./generate-civilisation-data");
 
 const game = process.argv[2];
-if (!game) throw new Error("Usage: node tests/check-game.js <game directory> [Fengari module path]");
+if (!game) throw new Error("Usage: node tests/check-game.js <game directory|--source-only> [Fengari module path]");
 const { lua, lauxlib, lualib, to_luastring, to_jsstring } = require(process.argv[3] ? path.resolve(process.argv[3]) : "fengari");
-const archive = gameAttributes(game);
+const archive = game === "--source-only" ? null : gameAttributes(game);
 const scriptDirectory = path.resolve(__dirname, "../assets/scar");
 const scripts = fs.readdirSync(scriptDirectory, { recursive: true })
     .filter(name => name.endsWith(".scar")).map(name => name.replaceAll("\\", "/"));
 const modScripts = new Set(scripts);
-const shippedScripts = new Set();
-for (const component of ["engine", "cardinal"]) {
-    for (const name of readArchiveIndex(path.join(game, component, "archives", "Data.sga"))) {
-        if (name.startsWith("data/scar/")) shippedScripts.add(name.slice("data/scar/".length));
+// Base-game imports previously verified against the installed engine and Cardinal archives.
+const shippedScripts = new Set(archive ? [] : [
+    "cardinal.scar", "gameplay/xbox_diplomacy_menus.scar", "replay/replaystatviewer.scar",
+    "gameplay/event_cues.scar", "gameplay/currentageui.scar", "gameplay/chi/current_dynasty_ui.scar",
+    "gameplay/score.scar", "gameplay/cheat.scar",
+]);
+if (archive) {
+    for (const component of ["engine", "cardinal"]) {
+        for (const name of readArchiveIndex(path.join(game, component, "archives", "Data.sga"))) {
+            if (name.startsWith("data/scar/")) shippedScripts.add(name.slice("data/scar/".length));
+        }
     }
 }
 
@@ -47,7 +55,7 @@ for (const [, race, body] of data.matchAll(/^\t(\w+) = \{\r?\n([\s\S]*?)^\t\},/g
     for (const [, role, name] of body.matchAll(/^\t\t(\w+) = "(\w+)",/gm)) {
         assert(!roles.has(role), `${race} has duplicate role ${role}`);
         roles.set(role, name);
-        if (role === "blueprintSuffix") continue;
+        if (!archive || role === "blueprintSuffix") continue;
         const source = ["villager", "scout", "king"].includes(role) ? archive.squads : archive.entities;
         assert(source.has(name), `${race} ${role} is missing ${name}`);
     }
@@ -71,8 +79,10 @@ for (const [, race, body] of data.matchAll(/^\t(\w+) = \{\r?\n([\s\S]*?)^\t\},/g
             for (const [, name] of definitions.matchAll(/^\t\t\t\t"(\w+)",/gm)) {
                 assert(!names.has(name), `${race} duplicate ${kind} ${name}`);
                 names.add(name);
-                const source = kind === "ageBuildings" ? archive.entities : archive.upgrades;
-                assert(source.has(name), `${race} ${kind} is missing ${name}`);
+                if (archive) {
+                    const source = kind === "ageBuildings" ? archive.entities : archive.upgrades;
+                    assert(source.has(name), `${race} ${kind} is missing ${name}`);
+                }
                 if (kind === "research") research.add(name);
             }
         }
@@ -85,7 +95,8 @@ for (const [, race, body] of data.matchAll(/^\t(\w+) = \{\r?\n([\s\S]*?)^\t\},/g
     }
     assert(research.size > 0 && hasAgeProgression, `${race} needs research and age progression coverage`);
 }
-assert.deepEqual([...races].sort(), archive.races.sort());
+assert.deepEqual([...races].sort(), [...playableCivilisations].sort());
+if (archive) assert.deepEqual([...races].sort(), archive.races.sort());
 const overrides = fs.readFileSync(path.join(scriptDirectory, "helpers/ags_blueprints.scar"), "utf8")
     .split("AGS_ENTITY_TABLE = {")[1].split("import(")[0];
 for (const [, race, body] of overrides.matchAll(/^\t(\w+) = \{\r?\n([\s\S]*?)^\t\},/gm)) {
@@ -93,12 +104,15 @@ for (const [, race, body] of overrides.matchAll(/^\t(\w+) = \{\r?\n([\s\S]*?)^\t
     for (const [, role, name] of body.matchAll(/^\t\t(\w+) = "(\w+)",/gm)) {
         assert(!keys.has(role), `${race} duplicate blueprint override ${role}`);
         keys.add(role);
-        const source = ["villager", "scout", "king", "monk", "town_center_capital_moving", "house_moving"]
-            .includes(role) ? archive.squads : archive.entities;
-        assert(source.has(name), `${race} override ${role} is missing ${name}`);
+        if (archive) {
+            const source = ["villager", "scout", "king", "monk", "town_center_capital_moving", "house_moving"]
+                .includes(role) ? archive.squads : archive.entities;
+            assert(source.has(name), `${race} override ${role} is missing ${name}`);
+        }
     }
 }
 console.log(`Checked ${scripts.length} SCAR scripts, ${imports} imports, ${races.size} playable civilisations, ${wonders.size} wonders, ${technologies} research assignments and ${ageItems} age progression items.`);
+console.log(archive ? "Game data validated against the installed archives." : "Source validation used the known base-game imports and generated compatibility data.");
 
 process.chdir(path.resolve(__dirname, ".."));
 verifyLua(lauxlib.luaL_loadfile(state, to_luastring("tests/gameplay.lua")), "Gameplay test syntax");

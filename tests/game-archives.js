@@ -1,16 +1,19 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { inflateSync } = require("node:zlib");
 
-// Essence SGA v10 archive directory. Only the metadata is needed for validation.
-function readArchiveIndex(filename) {
+// Essence archive directory used by the shipped v10 and Editor-generated v11 archives.
+function inspectArchive(filename, selectedMembers = []) {
     const file = fs.openSync(filename, "r");
     try {
         const header = Buffer.alloc(172);
         fs.readSync(file, header, 0, header.length, 0);
         const directoryOffset = Number(header.readBigUInt64LE(140));
         const directoryLength = header.readUInt32LE(148);
-        if (header.toString("ascii", 0, 8) !== "_ARCHIVE" || header.readUInt32LE(8) !== 10 ||
-            directoryLength > 32 * 1024 * 1024 || directoryOffset + directoryLength > fs.fstatSync(file).size) {
+        const dataOffset = Number(header.readBigUInt64LE(152));
+        const fileSize = fs.fstatSync(file).size;
+        if (header.toString("ascii", 0, 8) !== "_ARCHIVE" || ![10, 11].includes(header.readUInt32LE(8)) ||
+            directoryLength > 32 * 1024 * 1024 || directoryOffset + directoryLength > fileSize) {
             throw new Error(`Unsupported SGA header in ${filename}`);
         }
 
@@ -22,14 +25,31 @@ function readArchiveIndex(filename) {
         const files = uint(16);
         const strings = uint(24);
         const members = new Set();
+        const contents = new Map();
         const readString = offset => directory.toString("utf8", offset, directory.indexOf(0, offset));
 
         function readFolder(alias, folder) {
             const entry = folders + folder * 20;
             const parent = readString(strings + uint(entry));
             for (let fileIndex = uint(entry + 12); fileIndex < uint(entry + 16); fileIndex++) {
-                const basename = readString(strings + uint(files + fileIndex * 30));
-                members.add([alias, parent, basename].filter(Boolean).join("/").replaceAll("\\", "/"));
+                const item = files + fileIndex * 30;
+                const basename = readString(strings + uint(item));
+                const name = [alias, parent, basename].filter(Boolean).join("/").replaceAll("\\", "/");
+                members.add(name);
+                if (selectedMembers.includes(name)) {
+                    const start = dataOffset + Number(directory.readBigUInt64LE(item + 8));
+                    const size = uint(item + 16);
+                    const decodedSize = uint(item + 20);
+                    const storage = directory[item + 25];
+                    if (start + size > fileSize || decodedSize > 32 * 1024 * 1024 || ![0, 1, 2].includes(storage)) {
+                        throw new Error(`Unsupported archive member ${name}`);
+                    }
+                    const bytes = Buffer.alloc(size);
+                    fs.readSync(file, bytes, 0, size, start);
+                    const content = storage === 0 ? bytes : inflateSync(bytes, { maxOutputLength: decodedSize });
+                    if (content.length !== decodedSize) throw new Error(`Wrong archive member size for ${name}`);
+                    contents.set(name, content);
+                }
             }
             for (let child = uint(entry + 4); child < uint(entry + 8); child++) {
                 readFolder(alias, child);
@@ -40,10 +60,14 @@ function readArchiveIndex(filename) {
             const entry = toc + tocIndex * 148;
             readFolder(readString(entry), uint(entry + 144));
         }
-        return members;
+        return { identity: header.toString("utf16le", 12, 140).replace(/\0+$/, ""), members, contents };
     } finally {
         fs.closeSync(file);
     }
+}
+
+function readArchiveIndex(filename) {
+    return inspectArchive(filename).members;
 }
 
 function gameAttributes(game) {
@@ -57,4 +81,4 @@ function gameAttributes(game) {
     return { members, races, entities: indexed("ebps"), squads: indexed("sbps"), upgrades: indexed("upgrade") };
 }
 
-module.exports = { readArchiveIndex, gameAttributes };
+module.exports = { inspectArchive, readArchiveIndex, gameAttributes };
