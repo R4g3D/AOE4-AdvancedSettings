@@ -102,7 +102,7 @@ function AGS_ColorMaintainer_RefreshSlots()
 	end
 	PlayerColour_Enable()	
 	for _, player in pairs(PLAYERS) do
-		if not player.isEliminated then
+		if not player.isEliminated and player.AGS_Colors then
 			AGS_ColorMaintainer_ForceColor(player, player.AGS_Colors.Slot)				
 		end
 	end	

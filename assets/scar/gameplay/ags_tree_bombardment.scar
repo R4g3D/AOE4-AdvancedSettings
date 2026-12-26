@@ -94,7 +94,7 @@ function AGS_TreeBombardment_OnExpectedLanding(context, data)
 	elseif data.target ~= nil and data.target.EntityID ~= nil and Entity_IsValid(data.target.EntityID) then
 		local entity = Entity_FromID(data.target.EntityID)
 		if entity then	
-			projectile_target = Entity_GetPosition(entity)
+			local projectile_target = Entity_GetPosition(entity)
 			AGS_TreeBombardment_DestroyTreeGroup(projectile_target)	
 		end
 	end	
@@ -106,7 +106,8 @@ function AGS_TreeBombardment_DestroyTreeGroup(projectile_target)
 	end
 	
 	local neutral_entities = EGroup_CreateIfNotFound(AGS_TREE_BOMBARDMENT.egroup_name)
-	World_GetEntitiesNearPoint(Game_GetLocalPlayer(), neutral_entities, projectile_target, AGS_TREE_BOMBARDMENT.search_radius, OT_Neutral)
+	EGroup_Clear(neutral_entities)
+	World_GetNeutralEntitiesNearPoint(neutral_entities, projectile_target, AGS_TREE_BOMBARDMENT.search_radius)
 	
 	local _AGS_DestroyAnyTree = function(gid, idx, eid)		
 		if eid ~= nil and Entity_IsOfType(eid, AGS_BP_TREE) then

@@ -42,25 +42,18 @@ end
 ---------------------------------------------------------------------------------------------------
 
 function AGS_HouseModifier_OnEntityKilled(context)
-	AGS_Print("AGS_HouseModifier_OnEntityKilled")
-	if context.victimOwner == nil or context.victim == nil then
+	if not context or not context.victim then
 		return
 	end
-	local player = Core_GetPlayersTableEntry(context.victimOwner)
-	-- Eliminated players are not interesting.
-	if player == nil or player.isEliminated then
-		return
-	end
-	-- Find existing and remove it.
-	local modifier = AGS_HOUSE_MODIFIER_MODIFIERS[context.victim.EntityID]
+	local id = Entity_GetID(context.victim)
+	local modifier = AGS_HOUSE_MODIFIER_MODIFIERS[id]
 	if modifier ~= nil then
 		Modifier_Remove(modifier)
-		AGS_HOUSE_MODIFIER_MODIFIERS[context.victim.EntityID] = nil
+		AGS_HOUSE_MODIFIER_MODIFIERS[id] = nil
 	end
 end
 
 function AGS_HouseModifier_OnConstructionComplete(context)
-	AGS_Print("AGS_HouseModifier_OnConstructionComplete")
 	if context == nil or context.player == nil or context.entity == nil then 
 		return
 	end	
@@ -74,8 +67,9 @@ function AGS_HouseModifier_OnConstructionComplete(context)
 		return
 	end
 	-- Only new.
-	if AGS_HOUSE_MODIFIER_MODIFIERS[context.entity.EntityID] == nil then
-		AGS_HOUSE_MODIFIER_MODIFIERS[context.entity.EntityID] = Modify_PlayerPopCap(player.id, AGS_GLOBAL_SETTINGS.AdditionalHouseCapacity, MUT_Addition)
+	local id = Entity_GetID(context.entity)
+	if AGS_HOUSE_MODIFIER_MODIFIERS[id] == nil then
+		AGS_HOUSE_MODIFIER_MODIFIERS[id] = Modify_PlayerPopCap(player.id, AGS_GLOBAL_SETTINGS.AdditionalHouseCapacity, MUT_Addition)
 	end
 end
 
