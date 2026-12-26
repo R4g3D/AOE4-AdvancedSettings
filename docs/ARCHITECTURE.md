@@ -1,6 +1,6 @@
 # AGS architecture
 
-The repository contains an Essence `Extension` project. [Advanced Game Settings.aoe4mod](../Advanced%20Game%20Settings.aoe4mod) points to `assets`, a `cache` intermediate directory, a localisation database and the original mod GUID. [The burn project](../assets/_default.burnproj) packages SCAR as text and uses separate burners for reflected objects, textures, and UCS locale tables. [Mod metadata](../assets/mod.rdo) defines the title and description through localised keys.
+The repository contains an Essence `Extension` project. [Advanced Settings.aoe4mod](../Advanced%20Settings.aoe4mod) points to `assets`, a `cache` intermediate directory, a localisation database and the Advanced Settings GUID. [The burn project](../assets/_default.burnproj) packages SCAR as text and uses separate burners for reflected objects, textures, and UCS locale tables. [Mod metadata](../assets/mod.rdo) defines the title and description through localised keys.
 
 ## Match entry and settings
 
@@ -23,13 +23,14 @@ The five reflected [win condition descriptors](../assets/scar/winconditions/) se
 | Feature | Current path |
 | --- | --- |
 | Population | `ags_population_capacity.scar` applies player modifiers for minimum and maximum capacity. Standard exposes both, including 600 maximum. `ags_house_modifier.scar` adds optional extra housing capacity by tracking house creation and loss. City States sets its own limits. |
-| Gathering and other rates | `ags_game_rates.scar` uses per-player entity-type modifiers for food, wood, gold, stone, production, construction and repair. `ags_handicaps.scar` also has a separate economic modifier for gathering, carry capacity and trade. |
-| Starting stockpiles | `ags_starting_resources.scar` writes preset amounts for the four stockpiles. Normal skips that module and keeps the game's start values. Nomad settlement captures those values for its starting trickle. Tournament balance grants starting bonuses in `OnStarting`. |
+| Gathering and other rates | `ags_game_rates.scar` applies one harvest factor per resource and entity type. The gathering multiplier takes precedence above 1×. `ags_handicaps.scar` has separate economic modifiers for gathering, carry capacity and trade. |
+| Starting stockpiles | `ags_starting_resources.scar` writes the selected preset, then scales the four live stockpiles before Nomad settlement captures them for its starting trickle. Normal takes its amounts from the game. Tournament balance grants starting bonuses in `OnStarting`. |
+| Deposits | `ags_resource_deposits.scar` scans once at `OnPlay` when enabled and then handles spawn, resource-enabled and harvestable-animal death events. A simulation table keyed by entity ID records successful applications. Restore checks for that history and resumes event processing when it is available. |
 | Treaty | `ags_treaty.scar` sets the timer, calls diplomacy to back up directed relations and ally players, and restores saved relations at expiry. The treaty uses the simulation timer and a one-second update rule. |
 | AI | `ags_ai.scar` handles existing takeover and match-specific adjustments. Player-scoped economic and population modules use the shared player list. |
 
 ## Localisation and fork identity
 
-The `.locdb` declares locales, while its companion CSVs hold numeric keys and text. The editor uses the database's filename when resolving companions. The baseline archive contains English, Czech, French, Simplified Chinese, and an effectively empty Traditional Chinese table. The Traditional Chinese CSV has a different basename and the Russian CSV is absent from the locale list.
+The `.locdb` declares locales, while its companion CSVs hold numeric keys and text. The editor uses the database's filename when resolving companions. Advanced Settings registers English, Czech, French, Simplified Chinese, Traditional Chinese and Russian.
 
-A fork identity change should update the `.aoe4mod` GUID, archive `NiceName` and name, mod and mode display strings, AGS-owned `m_modPart0` through `m_modPart3` values in RDOs, and AGS-owned `$guid:key` SCAR references. Keep base-game string IDs and existing AGS numeric keys. When changing the localisation basename, rename the database and its companions together and update the descriptor. Validate all AGS-owned keys and links between reflected objects, and verify both mods in the same client before calling the identity migration complete.
+The project GUID, archive `NiceName`, RDO localisation GUID parts and SCAR `$guid:key` references all use the fork identity. The lobby keeps existing option keys and AGS numeric localisation IDs. The static project test checks the archive GUID, lobby options, and localisation references.

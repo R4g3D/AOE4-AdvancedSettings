@@ -17,7 +17,7 @@ The wrapper uses the installed editor's `--build_mod`, `--build_path`, `--interm
 
 ## Install the package
 
-The upstream baseline shares the published AGS identity. To test that exact build, disable the subscribed AGS in **Mods → My Mods** before loading the local copy. Close the game after making that selection so it will rescan local mods on its next launch.
+Advanced Settings has mod ID `44cb5da6-a51e-4a2d-a2a8-70b16c7e4927`. Its local install is independent of the published Advanced Game Settings subscription. Close the game before restarting it to rescan local mods.
 
 To build and install into the active profile, pass `-Install`. The wrapper looks for a single Age of Empires IV profile under Windows Documents or OneDrive Documents. If it finds zero or multiple profiles, pass the folder explicitly. The local path on the workstation used for the baseline was under OneDrive Documents.
 
@@ -26,12 +26,12 @@ $localMods = Join-Path $env:USERPROFILE 'OneDrive\Documents\My Games\Age of Empi
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Mod.ps1 -EditorPath $editor -Install -LocalModsDirectory $localMods
 ```
 
-To use an existing build, copy its `.sga` directly into the active profile's `mods\extension\local` folder. Installing with the wrapper replaces a local archive with the same filename. Launch AoE IV, confirm the local mod in **Mods → My Mods**, then open **Single Player → Skirmish Game → Game Setup → Change** and select the AGS game mode. The orange wrench identifies a local build. Follow the [baseline smoke test](TESTING.md#baseline-smoke-test). [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
+To use an existing build, create an `Advanced Settings` folder under `mods\extension\local` and copy `Advanced_Settings.sga` into that folder. The wrapper uses this same per-project folder and replaces the previous local build there. Launch AoE IV, confirm the local mod in **Mods → My Mods**, then open **Single Player → Skirmish Game → Game Setup → Change** and select **Advanced Settings**. The orange wrench identifies a local build. [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
 
 ## Content Editor GUI
 
 1. Open the Age of Empires IV Content Editor.
-2. Use **File → Open Mod** and select `Advanced Game Settings.aoe4mod` from the source checkout. For a repeatable upstream baseline, open a fresh `git archive` export of `f86413b`.
+2. Use **File → Open Mod** and select `Advanced Settings.aoe4mod` from the source checkout. For a repeatable upstream baseline, open `Advanced Game Settings.aoe4mod` from a fresh `git archive` export of `f86413b`.
 3. Choose **Build → Build Mod**. Confirm the build finishes and check the active game profile's `mods\extension\local` folder for the archive.
 4. Restart the game and follow the skirmish steps above. Record any editor errors and the game build number. [Official local mod testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
 

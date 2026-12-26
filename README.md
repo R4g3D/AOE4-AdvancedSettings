@@ -1,9 +1,18 @@
-# AOE4-AdvancedGameSettings
+# Advanced Settings
 Game mode for Age of Empires IV, that provides new options for players to customize their games. 
 
-This repository is based on [Advanced Game Settings by Woprok and its contributors](https://github.com/Woprok/AOE4-AdvancedGameSettings) and is distributed under [GPL v3](LICENSE.md). The current checkout still uses the upstream mod identity. The planned sandbox options are described in [compatibility and implementation notes](docs/COMPATIBILITY.md).
+This Age of Empires IV game mode is based on [Advanced Game Settings by Woprok and its contributors](https://github.com/Woprok/AOE4-AdvancedGameSettings) and is distributed under [GPL v3](LICENSE.md). Advanced Settings uses an independent mod ID.
 
 See the [build guide](docs/BUILD.md) to build and install a local copy, the [architecture guide](docs/ARCHITECTURE.md) for the SCAR and lobby configuration, and the [test guide](docs/TESTING.md) for in-game checks.
+
+## Sandbox settings
+
+- **Resource Deposit Multiplier** scales supported harvestable nodes from 1× to 100×. At 1×, the mod performs no deposit scan. Raw stone pools can also supply Ovoos, so a larger pool can extend the time before an Ovoo runs out.
+- **Resource Gathering Multiplier** scales active food, wood, gold and stone gathering from 1× to 20×. A value above 1× supplies the harvest factor when Game Rates is also configured. Game Rates continues to control its other rates.
+- **Starting Resources Multiplier** scales the four starting stockpiles from 1× to 20×. Normal uses civilisation start values. The existing presets are still available.
+- Standard retains its 600 maximum population option. Standard and King of the Hill also offer 90- and 120-minute treaties.
+
+Select **Advanced Settings** in **Skirmish Game → Game Setup → Change**. Nomad, City States and King of the Hill also expose the three resource controls. Tournament Nomad uses its fixed settings. See [compatibility notes](docs/COMPATIBILITY.md) for coverage and test status.
 
 ## Features:
 * Regicide  
@@ -74,8 +83,7 @@ Be free to also provide ideas or requests via issues/tickets.
 Donation link can be found in the side bar of this repository under "Sponsor this project".
 
 ## Bug & other issues:    
-Verify that you are using mod published by Zlatý Bludišťak.
-![image](https://github.com/Woprok/AOE4-AdvancedGameSettings/assets/37557138/e15fbac0-5b33-41fc-9d84-6cfe828a7b8a)
+Verify that **Advanced Settings** appears as a local game mode in **Mods → My Mods** and that the lobby shows the intended mode. The original subscription is listed as **Advanced Game Settings**.
 
 Once you have verified that you are using correct version of the mod and issue persists.  
 Create a issue and try to provide as much information as possible.    
@@ -109,7 +117,7 @@ Yes as long as you are doing more than minimal amount of changes or your mod isn
 * I have this cool idea...  
 Create ticket and we will see...
 * Mod Localization to other languages  
-If you can provide translation, it will be incorporated into the mod. Current english database is [here](https://github.com/Woprok/AOE4-AdvancedGameSettings/blob/master/assets/locdb/Advanced%20Game%20Settings_en.csv) If you want to test localization on local version of the mod you can use this [cheatsheet image to add entry to localization database.](https://github.com/Woprok/AOE4-AdvancedGameSettings/blob/master/resources/GUIDE%20TO%20NEW%20LOCALIZATION.png)
+The [English localisation table](assets/locdb/Advanced%20Settings_en.csv) defines the text keys. The [upstream localisation guide](resources/GUIDE%20TO%20NEW%20LOCALIZATION.png) shows how to work with the database in the Content Editor.
 * How does the vision work and which option affects it ?   
 Team Vision is currently still tied to Team Victory [Basically determined by who can win the game]
   - Team Victory -> FFA & Team Vision -> Any => Noone will have vision during treaty or during the game for any of their mutual "allies"  
