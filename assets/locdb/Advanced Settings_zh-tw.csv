@@ -1,6 +1,6 @@
 ﻿ID,SourceText,TranslatedText
 1,Mod Title,Advanced Settings
-2,,"[v1.0.0] R4g3D 製作的遊戲模式。自訂對局支援最高 600 人口、資源儲量、採集和初始資源的獨立倍率、休戰與席位加成。基於 Advanced Game Settings。 https://github.com/R4g3D/AOE4-AdvancedSettings"
+2,,"擴充《世紀帝國 IV》的標準遊戲模式，提供更多自訂對局設定。\n\n新增比分、經典山丘之王、奇觀競速等勝利條件。選擇遊牧或要塞等開局方式，並調整休戰與外交、時代限制、讓分、資源……\n\n[v1.0.1] R4g3D 製作的遊戲模式。基於 Woprok（Zlatý Bludišťák）的 Advanced Game Settings，並納入 Joshua Sachtleben 的相容性更新。"
 3,,"可自訂開局、勝利條件、人口、資源與外交的遭遇戰。"
 4,,獲勝條件
 5,,殲滅

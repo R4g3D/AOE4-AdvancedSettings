@@ -16,9 +16,9 @@ The wrapper runs the installed Editor’s locally verified `--build_mod`, `--bui
 ```powershell
 $localMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Age of Empires IV\mods\extension\local'
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Mod.ps1 -EditorPath $editor -Install -LocalModsDirectory $localMods -ReleaseDirectory .\dist
-node tests/check-package.js .\dist\Advanced_Settings-v1.0.0.sga
+node tests/check-package.js .\dist\Advanced_Settings-v1.0.1.sga
 ```
 
 Omit `-LocalModsDirectory` when the wrapper can identify a single active profile. With multiple profiles, pass the correct Documents or OneDrive Documents path explicitly. The wrapper installs in `Advanced Settings (19c4af32)` for this release identity and replaces files only in that identity’s directory. A later version with the same UUID uses the same directory. `-ReleaseDirectory` creates a versioned package and `.sha256` sidecar for GitHub. The in-game build retains the Editor name.
 
-After restarting the game, open **Mods → My Mods** and look for the orange local entry. Its description begins with the release version. In **Skirmish Game → Game Setup → Change**, look for **Advanced Settings** and its variants. Follow the [publisher preflight](PUBLISHING.md#verify-the-game-mode-category) before any public upload. [Official local testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)
+After restarting the game, open **Mods → My Mods** and look for the orange local entry. The last paragraph of its description gives the release version and credits. In **Skirmish Game → Game Setup → Change**, look for **Advanced Settings** and its variants. Follow the [publisher preflight](PUBLISHING.md#verify-the-game-mode-category) before any public upload. [Official local testing guide](https://support.ageofempires.com/hc/en-us/articles/4898763114388-Testing-a-Mod)

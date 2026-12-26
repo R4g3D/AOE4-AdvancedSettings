@@ -7,8 +7,13 @@ const localeDirectory = path.join(root, "assets/locdb");
 const browserCopy = path.join(root, "docs/MOD_DESCRIPTION.md");
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const buildLine = /^(AGS_GLOBAL_SETTINGS_BUILD = ")([^"]+)(")$/m;
-const listingVersion = /^(2,[^\r\n]*?"\[v)([^\]]+)(\])/m;
-const documentationVersion = /^(> \[v)([^\]]+)(\])/m;
+const listingDescriptionLine = /^(2,[^"\r\n]*")((?:""|[^"\r\n])*)"(?=\r?$)/m;
+const listingVersion = /(\[v)([^\]\r\n]+)(\])/;
+const browserQuote = /^(## Mod Browser\r?\n\r?\n)((?:>[^\r\n]*\r?\n)+)/m;
+
+function readListingDescription(contents) {
+    return contents.match(listingDescriptionLine)?.[2].replaceAll('""', '"');
+}
 
 function readVersion(contents, pattern, filename) {
     const version = contents.match(pattern)?.[2];
@@ -22,7 +27,8 @@ function listingFiles() {
     return locales.map(file => {
         const filename = path.join(localeDirectory, file);
         const contents = fs.readFileSync(filename, "utf8");
-        return { filename, contents, version: readVersion(contents, listingVersion, file) };
+        const description = readListingDescription(contents) ?? "";
+        return { filename, contents, description, version: readVersion(description, listingVersion, file) };
     });
 }
 
@@ -32,9 +38,10 @@ function checkedNotes(version, tag) {
     for (const listing of listings) {
         if (listing.version !== version) throw new Error(`Version mismatch in ${listing.filename}.`);
     }
-    const shortCopy = fs.readFileSync(browserCopy, "utf8").match(/^> (\[v[^\r\n]+)$/m)?.[1];
+    const quote = fs.readFileSync(browserCopy, "utf8").match(browserQuote)?.[2];
+    const shortCopy = quote?.trimEnd().split(/\r?\n/).map(line => line.replace(/^> ?/, "")).join("\\n");
     const english = listings.find(listing => listing.filename.endsWith("_en.csv"));
-    if (!shortCopy || !english?.contents.includes('"' + shortCopy + '"')) {
+    if (!shortCopy || english?.description !== shortCopy) {
         throw new Error("The Mod Browser copy in docs/MOD_DESCRIPTION.md differs from the English metadata.");
     }
     const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
@@ -86,19 +93,25 @@ function main() {
     if (!next || !stableVersion.test(next)) throw new Error("Specify a stable version as MAJOR.MINOR.PATCH.");
     const listings = listingFiles();
     const documented = fs.readFileSync(browserCopy, "utf8");
-    readVersion(documented, documentationVersion, browserCopy);
+    readVersion(documented.match(browserQuote)?.[2] ?? "", listingVersion, browserCopy);
     const update = (_, prefix, previous, suffix) => prefix + next + suffix;
     fs.writeFileSync(settings, settingsText.replace(buildLine, update));
     for (const { filename, contents } of listings) {
-        fs.writeFileSync(filename, contents.replace(listingVersion, update));
+        fs.writeFileSync(filename, contents.replace(listingDescriptionLine,
+            (_, prefix, description) => prefix + description.replace(listingVersion, update) + '"'));
     }
-    fs.writeFileSync(browserCopy, documented.replace(documentationVersion, update));
+    fs.writeFileSync(browserCopy, documented.replace(browserQuote,
+        (_, heading, quote) => heading + quote.replace(listingVersion, update)));
     console.log(`Set Advanced Settings ${next}. Add its release entry at the top of CHANGELOG.md.`);
 }
 
-try {
-    main();
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+if (require.main === module) {
+    try {
+        main();
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }
+
+module.exports = { readListingDescription };

@@ -2,9 +2,13 @@
 
 ## Mod Browser
 
-> [v1.0.0] Game Mode by R4g3D. Custom matches with up to 600 population, 10x natural deposits and higher options, separate gathering and stockpile multipliers, treaties, and lobby-slot handicaps. Based on Advanced Game Settings. https://github.com/R4g3D/AOE4-AdvancedSettings
+> Extends the standard Age of Empires IV game mode with more ways to customise your match settings.
+>
+> Adds victory conditions such as Score, classic King of the Hill, Wonder Rush, and more. Choose different starts, including Nomad and Fortified, and customise treaties and diplomacy, age restrictions, handicaps, resources...
+>
+> [v1.0.1] Game Mode by R4g3D. Based on Advanced Game Settings by Woprok (Zlatý Bludišťák), with compatibility updates from Joshua Sachtleben.
 
-The short description is embedded in `assets/mod.rdo` through localisation key 2. Key 1 supplies the public title. The version command updates the embedded prefix in all six locales. The Publisher uses the signed-in account for publisher identity. The RDO `Version="1"` is a reflection schema field.
+The short description is embedded in `assets/mod.rdo` through localisation key 2. Key 1 supplies the public title. The version command updates the version in the final paragraph in all six locales. The Publisher uses the signed-in account for publisher identity. The RDO `Version="1"` is a reflection schema field.
 
 ## Public listing
 

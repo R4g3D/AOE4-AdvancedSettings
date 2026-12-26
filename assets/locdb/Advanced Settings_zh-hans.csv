@@ -1,6 +1,6 @@
 ﻿ID,SourceText,TranslatedText
 1,Mod Title,Advanced Settings
-2,,"[v1.0.0] R4g3D 制作的游戏模式。自定义对局支持最高 600 人口、资源储量、采集和初始资源的独立倍率、休战与席位加成。基于 Advanced Game Settings。 https://github.com/R4g3D/AOE4-AdvancedSettings"
+2,,"扩展《帝国时代 IV》的标准游戏模式，提供更多自定义对局设置。\n\n新增比分、经典山丘之王、奇观竞速等胜利条件。选择游牧或要塞等开局方式，并调整休战与外交、时代限制、让分、资源……\n\n[v1.0.1] R4g3D 制作的游戏模式。基于 Woprok（Zlatý Bludišťák）的 Advanced Game Settings，并纳入 Joshua Sachtleben 的兼容性更新。"
 3,,"可自定义开局、胜利条件、人口、资源与外交的遭遇战。"
 4,,获胜条件
 5,,歼灭

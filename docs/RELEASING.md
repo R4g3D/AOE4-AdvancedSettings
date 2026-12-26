@@ -6,8 +6,8 @@ Use **MAJOR** for backwards-incompatible changes, **MINOR** for backwards-compat
 
 ```powershell
 node scripts/release-version.js get
-node scripts/release-version.js check v1.0.0
-node scripts/release-version.js prepare v1.0.0 dist
+node scripts/release-version.js check v1.0.1
+node scripts/release-version.js prepare v1.0.1 dist
 ```
 
 For the next release, run `node scripts/release-version.js patch`, `minor` or `major`. Use `set 1.2.3` to set an explicit version. Update the first heading and release notes in [CHANGELOG.md](../CHANGELOG.md) after changing the version.
@@ -16,11 +16,11 @@ For the next release, run `node scripts/release-version.js patch`, `minor` or `m
 
 1. Review `git status --short --branch` and `git diff upstream/master...HEAD`. Confirm the changes contain the mod source and build assets.
 2. Run the [automated source and game-data checks](TESTING.md#automated-checks).
-3. Confirm `node scripts/release-version.js check v1.0.0` passes.
+3. Confirm `node scripts/release-version.js check v1.0.1` passes.
 4. Review [credits and asset provenance](../CONTRIBUTING.md) and confirm the GPL licence and corresponding source are included.
 5. Commit the release-ready changes locally. Confirm the tree is clean and the chosen commit identifies the package.
-6. Before any push, run `git ls-remote origin refs/heads/master` and verify SSH access. Use `git fetch origin` and `git rev-list --left-right --count origin/master...master`. The first count must be zero for a fast-forward. After approval, use `git push origin master`. The workstation’s first SSH check returned `Permission denied (publickey)`. Public HTTPS confirmed the fork history had no commits missing locally. [GitHub SSH troubleshooting](https://docs.github.com/en/authentication/troubleshooting-ssh/error-permission-denied-publickey)
-7. Once the release commit is approved, create an annotated tag with `git tag -a v1.0.0 -m "Advanced Settings 1.0.0"`. Push that tag explicitly with `git push origin v1.0.0`. Use GitHub Actions to retrieve the source and release notes artifact.
+6. Run `git fetch origin` and `git rev-list --left-right --count origin/master...master`. The first count must be zero for a fast-forward. After approval, use `git push origin master` and sign in to GitHub if the HTTPS remote prompts for credentials.
+7. Once the release commit is approved, create an annotated tag with `git tag -a v1.0.1 -m "Advanced Settings 1.0.1"`. Push that tag explicitly with `git push origin v1.0.1`. Use GitHub Actions to retrieve the source and release notes artifact.
 8. Review a **draft** GitHub Release for that tag. Use the prepared notes and optionally attach the source bundle. Keep the GitHub release as a draft while verifying the compiled package and live test.
 9. Build with the [official Content Editor or verified wrapper](BUILDING.md) and run the package check. Attach the verified, versioned SGA and SHA-256 sidecar to the draft when distributing the binary on GitHub.
 10. Confirm the correct local title, UUID, version and cover in Age of Empires IV.

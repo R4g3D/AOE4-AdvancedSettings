@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Reworked the Mod Browser summary in all six locales. The last paragraph gives the version and credits R4g3D, original Advanced Game Settings creator Woprok (Zlatý Bludišťák), and Joshua Sachtleben for compatibility updates.
+
 ## 1.0.0
 
 First public release candidate of Advanced Settings, maintained by R4g3D. Built for Age of Empires IV Windows Steam `17.1.12465`.

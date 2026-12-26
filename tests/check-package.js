@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { inspectArchive } = require("./game-archives");
+const { readListingDescription } = require("../scripts/release-version");
 
 const filename = process.argv[2];
 if (!filename) throw new Error("Usage: node tests/check-package.js <Advanced_Settings.sga>");
@@ -29,6 +30,9 @@ const sourceSettings = fs.readFileSync(path.join(root, "assets/scar/ags_global_s
 const version = sourceSettings.match(/AGS_GLOBAL_SETTINGS_BUILD = "([^"]+)"/)[1];
 assert(contents.get(settingsFilename)?.toString().includes(`AGS_GLOBAL_SETTINGS_BUILD = "${version}"`),
     "packaged SCAR version differs from source");
-const english = contents.get(englishFilename);
-assert(english?.toString("utf16le").includes(`[v${version}] Game Mode by R4g3D.`), "Mod Browser description");
+const sourceDescription = readListingDescription(
+    fs.readFileSync(path.join(root, "assets/locdb/Advanced Settings_en.csv"), "utf8"));
+assert(sourceDescription, "missing English Mod Browser description in source");
+const packagedDescription = contents.get(englishFilename)?.toString("utf16le").match(/^2\t([^\r\n]+)$/m)?.[1];
+assert.equal(packagedDescription, sourceDescription, "packaged Mod Browser description differs from source");
 console.log(`Package verified for Advanced Settings ${version} (${identity}), ${scripts} SCAR files, ${modes} modes, ${locales} locales, and the compiled cover.`);
