@@ -24,6 +24,7 @@ end
 
 function AGS_MapVision_PresetFinalize()
 	AGS_Print("AGS_MapVision_PresetFinalize")
+	AGS_Log("Map vision option " .. tostring(AGS_GLOBAL_SETTINGS.MapVision))
 	AGS_MapVision_RevealMap()
 end
 

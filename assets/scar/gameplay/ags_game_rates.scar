@@ -25,6 +25,8 @@ end
 
 function AGS_GameRates_PresetFinalize()	
 	AGS_Print("AGS_GameRates_PresetFinalize")
+	AGS_Log("Game rates " .. AGS_GLOBAL_SETTINGS.GameRates .. "x, gathering option "
+		.. AGS_GLOBAL_SETTINGS.ResourceGatheringMultiplier .. "x")
 	AGS_GameRates_ApplyBonus(BP_GetEntityBlueprintsWithType(AGS_BP_BUILDING))	
 	AGS_GameRates_ApplyBonus(BP_GetEntityBlueprintsWithType(AGS_BP_UNIT_CLASS))	
 end

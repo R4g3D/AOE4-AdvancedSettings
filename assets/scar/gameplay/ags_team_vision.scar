@@ -29,6 +29,7 @@ end
 
 function AGS_TeamVision_PresetFinalize()
 	AGS_Print("AGS_TeamVision_PresetFinalize")
+	AGS_Log("Team vision option " .. tostring(AGS_GLOBAL_SETTINGS.TeamVision))
 	AGS_TeamVision_DefineConditions()
 end
 -- Grants team vision to allies if possible.

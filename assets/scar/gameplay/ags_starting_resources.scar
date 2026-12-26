@@ -35,6 +35,7 @@ function AGS_StartingResources_PrepareStart()
 	AGS_Print("AGS_StartingResources_PrepareStart")
 	local preset = AGS_GLOBAL_SETTINGS.StartingResources
 	local multiplier = AGS_GLOBAL_SETTINGS.StartingResourcesMultiplier
+	AGS_Log("Starting resources preset " .. preset .. ", multiplier " .. multiplier .. "x")
 	if preset ~= AGS_GS_RESOURCES_NORMAL then
 		AGS_StartingResources_SetResources(preset)
 	end

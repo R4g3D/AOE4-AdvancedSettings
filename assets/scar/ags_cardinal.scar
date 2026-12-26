@@ -17,46 +17,62 @@ AGS_CARDINAL_MODULE = "AGS_Cardinal"
 ---------------------------------------------------------------------------------------------------
 -- First to register, first to execute after original cardinal.
 Core_RegisterModule(AGS_CARDINAL_MODULE)	
+
+function AGS_Log(message)
+	print("[Advanced Settings] " .. message)
+end
+
+local function RunPhase(phase, ...)
+	AGS_Log("Entering " .. phase)
+	Core_CallDelegateFunctions(phase, ...)
+end
+
 -- OnGameSetup is split for AGS to additional 3 phases.
 function AGS_Cardinal_OnGameSetup()
 	AGS_Print("AGS_Cardinal_OnGameSetup")
 	local options = { }
 	Setup_GetWinConditionOptions(options)
 		
-	Core_CallDelegateFunctions("SetupSettings", options)
-	Core_CallDelegateFunctions("AdjustSettings")
+	AGS_Log("Build " .. AGS_GLOBAL_SETTINGS_BUILD .. ", multiplayer " .. tostring(World_IsMultiplayerGame()))
+	RunPhase("SetupSettings", options)
+	RunPhase("AdjustSettings")
 	AGS_Print(AGS_GLOBAL_SETTINGS)
-	Core_CallDelegateFunctions("UpdateModuleSettings")
+	RunPhase("UpdateModuleSettings")
 end
 -- OnInit invokes custom handle for AGS modules.
 function AGS_Cardinal_OnInit()
 	AGS_Print("AGS_Cardinal_OnInit")
 	UI_AllTerritoryHide()
-	Core_CallDelegateFunctions("EarlyInitializations")	
+	for _, player in pairs(PLAYERS) do
+		AGS_Log("Player " .. tostring(player.slotIndex) .. ", civilisation " .. tostring(player.raceName)
+			.. ", human " .. tostring(Player_IsHuman(player.id)))
+	end
+	RunPhase("EarlyInitializations")
 end
 -- OnInit invokes custom handle for AGS modules.
 function AGS_Cardinal_PostInit()
 	AGS_Print("AGS_Cardinal_PostInit")
-	Core_CallDelegateFunctions("LateInitializations")	
+	RunPhase("LateInitializations")
 end
 -- Preset is safe state for anything that should be done before start. Such as additional entities, vision etc.
 function AGS_Cardinal_Preset() 	
 	AGS_Print("AGS_Cardinal_Preset")
-	Core_CallDelegateFunctions("PresetInitialize")
-	Core_CallDelegateFunctions("PresetExecute")
-	Core_CallDelegateFunctions("PresetFinalize")
+	RunPhase("PresetInitialize")
+	RunPhase("PresetExecute")
+	RunPhase("PresetFinalize")
 end
 -- PreStart is followed by 1 frame delay with normal Start.
 function AGS_Cardinal_PreStart()
 	AGS_Print("AGS_Cardinal_PreStart")
-	Core_CallDelegateFunctions("PrepareStart")
+	RunPhase("PrepareStart")
 end
 -- PreStart is followed by 1 frame delay with normal Start.
 function AGS_Cardinal_Start()
 	AGS_Print("AGS_Cardinal_Start")
-	Core_CallDelegateFunctions("OnStarting")
+	RunPhase("OnStarting")
 	-- OnPlay expects everything to be already spawned and preprared for a game. This is used by win conditions.
-	Core_CallDelegateFunctions("OnPlay")
+	RunPhase("OnPlay")
+	AGS_Log("Match startup complete")
 end
 
 ---------------------------------------------------------------------------------------------------

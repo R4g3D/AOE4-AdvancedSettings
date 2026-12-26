@@ -56,6 +56,8 @@ end
 
 function AGS_Diplomacy_LateInitializations()
 	AGS_Print("AGS_Diplomacy_LateInitializations")
+	AGS_Log("Initialising diplomacy, relations " .. tostring(AGS_GLOBAL_SETTINGS.Relations)
+		.. ", tributes " .. tostring(AGS_GLOBAL_SETTINGS.Tributes))
 	
 	AGS_Diplomacy_Create(AGS_GLOBAL_SETTINGS.Relations)	
 	Rule_AddGlobalEvent(Diplomacy_OnUpgradeComplete, GE_UpgradeComplete)
