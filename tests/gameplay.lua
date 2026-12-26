@@ -185,6 +185,42 @@ equal(AGS_GetCivilizationUnit("abbasid", AGS_BP_VILLAGER), "unit_villager_1_abb"
 equal(AGS_GetCivilizationUnit("test_discovered_race", AGS_BP_VILLAGER), "test_discovered_race/villager/scar_age1", "dynamic villager")
 equal(AGS_GetCivilizationEntity("test_discovered_race", AGS_BP_TC), "test_discovered_race/town_center_non_capital", "dynamic secondary TC")
 equal(AGS_GetCivilizationEntity("unknown", AGS_BP_TC), nil, "unknown race")
+equal(AGS_GetCivilizationUnit("unknown", AGS_BP_KING), nil, "unknown race optional squad")
+equal(AGS_GetCivilizationUnit("jin_dynasty", AGS_BP_KING), "unit_king_1_jin", "historical Jin lookup regression")
+
+do
+	-- The published mod sent a nil slot when a peer's UI colour was outside the legacy palette.
+	local slots = {}
+	local calls = 0
+	PLAYERS = {
+		{id = 1, slotIndex = 1},
+		{id = 2, slotIndex = 2},
+		{id = 3, slotIndex = 3},
+		{id = 4, slotIndex = 4},
+	}
+	local colours = {"#ff188cff", "#FFA1B2C3", "#FF00C700"}
+	function Player_GetUIColour(player) return colours[player] end
+	function UI_GetColourAsString(colour) return colour end
+	function PlayerColour_Enable() end
+	function Game_SetPlayerColour(player, slot)
+		assert(type(slot) == "number", "the engine colour setter requires a valid slot")
+		slots[player] = slot
+		calls = calls + 1
+	end
+	dofile("assets/scar/gameplay/ags_color_maintainer.scar")
+	AGS_GLOBAL_SETTINGS.PlayerColors.IsEnforcing = false
+	AGS_ColorMaintainer_UpdateModuleSettings()
+	equal(modules.AGS_ColorMaintainer, false, "optional colour setting defaults to disabled")
+	AGS_ColorMaintainer_EarlyInitializations()
+	equal(slots[1], 1, "known lobby colour with lowercase digits")
+	equal(slots[2], nil, "unknown colour keeps the game assignment")
+	equal(slots[3], 4, "known AI colour")
+	equal(slots[4], nil, "missing colour keeps the game assignment")
+	equal(calls, 2, "only recognised colours reach the game setter")
+	PLAYERS[1].isEliminated = true
+	AGS_ColorMaintainer_DiplomacyForcedAction()
+	equal(calls, 3, "treaty refresh skips eliminated players and missing colours")
+end
 
 local villages = {11, 12, 13, 14, 15}
 local deployed

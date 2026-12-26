@@ -88,10 +88,15 @@ function AGS_ColorMaintainer_DisableEnforcing()
 end
 
 function AGS_ColorMaintainer_CreateAutomaticSlots()
-	for _, player in pairs(PLAYERS) do
-		player.AGS_Colors = {
-			Slot = AGS_COLOR_MAINTAINER_TO_SLOT_TABLE[UI_GetColourAsString(Player_GetUIColour(player.id))],
-		}
+	for _, player in ipairs(PLAYERS) do
+		local colour = Player_GetUIColour(player.id)
+		local label = colour and UI_GetColourAsString(colour)
+		local slot = label and AGS_COLOR_MAINTAINER_TO_SLOT_TABLE[label:upper()]
+		player.AGS_Colors = { Slot = slot }
+		if not slot then
+			AGS_Log("Lobby colour unavailable for slot " .. tostring(player.slotIndex)
+				.. ", keeping the game colour (" .. tostring(label) .. ")")
+		end
 	end
 end
 
@@ -101,7 +106,7 @@ function AGS_ColorMaintainer_RefreshSlots()
 		return
 	end
 	PlayerColour_Enable()	
-	for _, player in pairs(PLAYERS) do
+	for _, player in ipairs(PLAYERS) do
 		if not player.isEliminated and player.AGS_Colors then
 			AGS_ColorMaintainer_ForceColor(player, player.AGS_Colors.Slot)				
 		end
