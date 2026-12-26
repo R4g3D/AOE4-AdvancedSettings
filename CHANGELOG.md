@@ -11,7 +11,8 @@ First public release candidate of Advanced Settings, maintained by R4g3D. Built 
 - Incorporated verified starting blueprints from Joshua Sachtleben's fork. Added verified Scots and Vikings profiles beyond the reference. Updated starts, wonders, age progression, and player-level research data for all 25 playable civilisations.
 - Fixed the retail 10× startup crash, the objective popup call verified against the community fixes, invalid optional blueprint lookups, and a missing civilisation reference during settled starts. Hardened victory tracking, multiplayer initialisation, neutral-world queries, and observer-safe presentation.
 - Reproduced the original Jin Dynasty lookup and nil colour-slot failures from historical 2v2 logs. Added an unmapped-colour diagnostic and regression coverage for the original startup paths.
-- Added source validation, installed-game cross-checks, reproducible version and build commands, and a single live 2v2 procedure. In-engine multiplayer and publisher category verification remain pending.
+- Fixed a skirmish fatal in the Sacred Site objective update during a treaty. Religious and City States objectives resume checking capture progress after the treaty ends.
+- Added source validation, installed-game cross-checks, reproducible version and build commands, and a single live 2v2 procedure. In-engine multiplayer verification remains pending.
 
 ## Development builds
 

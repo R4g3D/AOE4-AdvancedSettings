@@ -17,6 +17,26 @@ import("coreconditions/ags_conditions_presentations.scar")
 -- Functions:
 ---------------------------------------------------------------------------------------------------
 
+-- Resolve the current handle from the saved world ID, including after a restore.
+function AGS_Conditions_GetSacredSiteEntity(site)
+	if Entity_IsValid(site.entity_uwid) then
+		return Entity_FromID(site.entity_uwid)
+	end
+end
+
+function AGS_Conditions_IsTrackedSacredSite(entity, sites)
+	if not entity or not Entity_IsStrategicPoint(entity) then
+		return false
+	end
+	local entity_id = Entity_GetID(entity)
+	for _, site in ipairs(sites) do
+		if site.entity_uwid == entity_id then
+			return true
+		end
+	end
+	return false
+end
+
 -- Returns true if victory was achieved otherwise false. (Victory await is pointless...)
 -- If victory was achieved it will set presentation for all winners.
 function AGS_Conditions_CheckVictory(is_allowed_to_check, presentation_function, reason, opt_objective)

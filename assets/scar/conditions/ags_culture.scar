@@ -57,6 +57,11 @@ end
 function AGS_Culture_OnPlay()
 	AGS_Print("AGS_Culture_OnPlay")
 	AGS_Culture_CreateSiteData()
+	if #AGS_CULTURE_SACRED_SITE_OBJECTIVES == 0 then
+		AGS_Print("AGS_Culture: no usable Sacred Sites")
+		Core_UnregisterModule(AGS_CULTURE_MODULE)
+		return
+	end
 	if not AGS_CULTURE_ACTIVE then
 		AGS_Culture_EnableSacredSitesCapture(false)
 	end
@@ -111,6 +116,9 @@ function AGS_Culture_OnStrategicPointChanged(context)
 end
 
 function AGS_Culture_OnTimerTick()
+	if not AGS_CULTURE_ACTIVE then
+		return
+	end
 	-- Determine current objective progress.
 	AGS_Culture_UpdateSacredSiteObjectives()
 	-- Update objectives
@@ -123,23 +131,24 @@ end
 
 function AGS_Culture_CreateSiteData()
 	for i = 1, EGroup_CountSpawned(AGS_CULTURE_SACRED_SITE_EGROUP) do
-		local site = {
-			entity_uwid = Entity_GetID(EGroup_GetSpawnedEntityAt(AGS_CULTURE_SACRED_SITE_EGROUP, i)),
-			entity = EGroup_GetSpawnedEntityAt(AGS_CULTURE_SACRED_SITE_EGROUP, i),
-			pos = Entity_GetPosition(EGroup_GetSpawnedEntityAt(AGS_CULTURE_SACRED_SITE_EGROUP, i)),
-			player_last_capturing = nil,
-			color_last_capturing = nil,
-			progress = AGS_CULTURE_PROGRESS_MIN,
-			objective = nil,
-			flash = nil,
-		}
-		table.insert(AGS_CULTURE_SACRED_SITE_OBJECTIVES, site)
+		local entity = EGroup_GetSpawnedEntityAt(AGS_CULTURE_SACRED_SITE_EGROUP, i)
+		if entity and Entity_IsStrategicPoint(entity) then
+			table.insert(AGS_CULTURE_SACRED_SITE_OBJECTIVES, {
+				entity_uwid = Entity_GetID(entity),
+				entity = entity,
+				pos = Entity_GetPosition(entity),
+				progress = AGS_CULTURE_PROGRESS_MIN,
+			})
+		end
 	end
 end
 -- This needs to disable it for treaties as it could lead to fast victory.
 function AGS_Culture_EnableSacredSitesCapture(is_enabled)
 	for _, site in pairs(AGS_CULTURE_SACRED_SITE_OBJECTIVES) do 
-		Entity_EnableStrategicPoint(site.entity, is_enabled) 
+		local entity = AGS_Conditions_GetSacredSiteEntity(site)
+		if entity and (is_enabled or Entity_IsStrategicPoint(entity)) then
+			Entity_EnableStrategicPoint(entity, is_enabled)
+		end
 	end
 end
 -- Even through we have multiple objectives, we will consider them as one whenever we talk about them.
@@ -164,25 +173,26 @@ function AGS_Culture_UpdateObjective()
 end
 -- This updates progress of all sites to match owning/capturing player color. Decapturing is not registred.
 function AGS_Culture_UpdateSacredSiteObjectives()
-	if not AGS_GS_LOCAL_PLAYER then
+	if not AGS_CULTURE_ACTIVE or not AGS_GS_LOCAL_PLAYER then
 		return
 	end
 	for _, site in pairs(AGS_CULTURE_SACRED_SITE_OBJECTIVES) do
-		-- This once iterated over every player... but it doesn't make sense unless this method lies.
-		-- Only one team has progress higher than 0, so everyone else should have negative.  
-		local progress = Player_GetStrategicPointCaptureProgress(AGS_GS_LOCAL_PLAYER.id, site.entity)
-		local state = nil
-		if progress == -1 and AGS_Objectives_GetCurrentState(site.objective) == OS_Incomplete then
-			state = OS_Failed
-			AGS_Objectives_Set(site.objective, nil, true)
-		elseif progress == 1 and AGS_Objectives_GetCurrentState(site.objective) == OS_Incomplete then
-			state = OS_Complete
-			AGS_Objectives_Set(site.objective, nil, false)
-		elseif progress == 0 then
-			state = OS_Incomplete
-			AGS_Objectives_Set(site.objective, nil, false)
-		end			
-		AGS_Objectives_SetColorProgress(site.objective, state, site.color_last_capturing, math.abs(progress))
+		local entity = AGS_Conditions_GetSacredSiteEntity(site)
+		if entity and Entity_IsStrategicPoint(entity) then
+			local progress = Player_GetStrategicPointCaptureProgress(AGS_GS_LOCAL_PLAYER.id, entity)
+			local state = nil
+			if progress == -1 and AGS_Objectives_GetCurrentState(site.objective) == OS_Incomplete then
+				state = OS_Failed
+				AGS_Objectives_Set(site.objective, nil, true)
+			elseif progress == 1 and AGS_Objectives_GetCurrentState(site.objective) == OS_Incomplete then
+				state = OS_Complete
+				AGS_Objectives_Set(site.objective, nil, false)
+			elseif progress == 0 then
+				state = OS_Incomplete
+				AGS_Objectives_Set(site.objective, nil, false)
+			end
+			AGS_Objectives_SetColorProgress(site.objective, state, site.color_last_capturing, math.abs(progress))
+		end
 	end	
 end
 
@@ -246,7 +256,8 @@ end
 function AGS_Culture_CountSitesControlled(player)
 	local controlled = 0
 	for _, site in pairs(AGS_CULTURE_SACRED_SITE_OBJECTIVES) do
-		if player and not World_OwnsEntity(site.entity) and Entity_GetPlayerOwner(site.entity) == player.id then
+		local entity = AGS_Conditions_GetSacredSiteEntity(site)
+		if player and entity and not World_OwnsEntity(entity) and Entity_GetPlayerOwner(entity) == player.id then
 			controlled = controlled + 1
 		end
 	end	
@@ -293,7 +304,8 @@ end
 -- Sacred Site Resolve Functions:
 ---------------------------------------------------------------------------------------------------
 function AGS_Culture_OnHolySiteChange(context)
-	if not context or not context.strategicPointEntity then
+	if not AGS_CULTURE_ACTIVE or not context or
+		not AGS_Conditions_IsTrackedSacredSite(context.strategicPointEntity, AGS_CULTURE_SACRED_SITE_OBJECTIVES) then
 		return
 	end
 	-- Get Holy Site position

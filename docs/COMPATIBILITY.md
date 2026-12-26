@@ -14,6 +14,16 @@ Representative game blueprints for trees, gold, stone, berries, sheep, deer, rei
 
 The locally installed **Res x100** tuning pack contains 88 RGD overrides, including replacements for gold, stone, berries, sheep, deer, and shoreline and deep-water fish deposit blueprints. Community reports describe similar tuning packs, including More Resources 2.0 and Bigger Resources. A tuning pack can override selected deposit blueprints and may compete with other attribute overrides. A crafted map applies only to its own placed resources. Advanced Settings uses the game-mode SCAR APIs, so these alternatives remain available if a specific resource proves incompatible. [Community examples](https://www.reddit.com/r/aoe4/comments/z2nw3g) · [Official Attribute Editor guide](https://support.ageofempires.com/hc/en-us/articles/7363714186516-Attribute-Editor-Guide) · [AOEMods.Essence archive and RGD tools](https://github.com/aoemods/AOEMods.Essence)
 
+## Sacred Sites during a treaty
+
+On Windows Steam `17.1.12465`, the original local `1.0.0` candidate paused a Mongolian Heights skirmish (seed `444236708`, one human and two AI, Religious enabled, 30-minute treaty, 100× deposits). The first fatal in `warnings.log` was at 22:19:58 on December 26, 2026, about 1.3 seconds after mission start. Resuming immediately produced the same error.
+
+> Player_GetStrategicPointCaptureProgress called with an entity that is not a strategic point
+
+The stack points to `AGS_Religious_UpdateSacredSiteObjectives` at line 217 of the original candidate's `ags_religious.scar`, called by `AGS_Religious_OnTimerTick` at line 124. The treaty starts before the Religious module's `OnPlay` delegate. That delegate disables site capture, but the scheduled objective update still asks the engine for progress. The stack identifies a Sacred Site query. The log does not identify which entity the engine rejected or establish that deposits scaled correctly.
+
+The Religious and City States victory modules now suspend site updates and capture events during the treaty, filter their initial site lists to strategic points, and validate the live entity before querying capture progress. The mock regression checks treaty startup, expiry, and missing or changed entity handles. The same match setup still needs an in-engine retest.
+
 ## Limits to verify in a match
 
 - **Deposits.** An Ovoo building is excluded from direct scaling. A raw stone pool linked by an Ovoo can last longer after scaling. The multiplier writes the amount once and leaves regeneration rules to the game. If the game later resets a pool to its base amount, the module does not reapply the multiplier to that entity. A restored match resumes event handling only when its deposit history is available. This protects previously scaled nodes if a restore lacks that history.

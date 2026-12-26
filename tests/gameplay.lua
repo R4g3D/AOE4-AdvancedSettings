@@ -423,4 +423,93 @@ equal(AGS_Conquest_IsConquerable(keep), true, "current keep classification")
 AGS_GLOBAL_SETTINGS.ConquestSettings.Capital = true
 equal(AGS_Conquest_IsConquerable(capital), true, "packed capital with capital Conquest")
 
+-- Sacred Site rules ran during the opening treaty and queried disabled points.
+dofile("assets/scar/coreconditions/ags_conditions.scar")
+dofile("assets/scar/conditions/ags_religious.scar")
+dofile("assets/scar/conditions/ags_culture.scar")
+local siteEntities, progressQueries
+local intervalRules = {}
+GE_StrategicPointChanged = 4
+OS_Incomplete, OS_Failed, OS_Complete = 1, 2, 3
+AGS_NOTIFICATIONS_COUNTDOWN = {}
+AGS_GS_LOCAL_PLAYER = PLAYERS[1]
+function EGroup_CountSpawned(group) return #group end
+function EGroup_GetSpawnedEntityAt(group, index) return group[index] end
+function Entity_IsValid(id) return siteEntities[id] ~= nil end
+function Entity_FromID(id) return siteEntities[id] end
+function Entity_GetPosition(entity) return entity.id end
+function Entity_IsStrategicPoint(entity)
+	return entity.strategic and (entity.enabled or entity.reportsStrategicWhileDisabled)
+end
+function Entity_EnableStrategicPoint(entity, enabled)
+	assert(entity.strategic, "tried to toggle a non-strategic entity")
+	entity.enabled = enabled
+end
+function Player_GetStrategicPointCaptureProgress(player, entity)
+	assert(entity.strategic and entity.enabled, "queried a disabled or non-strategic point")
+	assert(siteEntities[entity.id] == entity, "queried a stale entity handle")
+	table.insert(progressQueries, entity.id)
+	return 0
+end
+function World_OwnsEntity() return true end
+function Timer_Exists() return false end
+function AGS_Objectives_Create() return {} end
+function AGS_Objectives_CreateFromCore() return {} end
+function AGS_Objectives_Set() end
+function AGS_Objectives_Progress(_, current, total)
+	equal(current, 0, "unclaimed sites")
+	equal(total, 2, "only strategic points count")
+end
+function AGS_Objectives_SetColorProgress() end
+function Rule_AddInterval(callback) intervalRules[callback] = true end
+
+for _, mode in ipairs({"Religious", "Culture"}) do
+	local prefix = "AGS_" .. mode
+	local state = "AGS_" .. string.upper(mode)
+	local ordinary = {id = 1, enabled = true}
+	local sacred = {id = 2, strategic = true, enabled = true}
+	local city = {id = 3, strategic = true, enabled = true, reportsStrategicWhileDisabled = true}
+	local untracked = {id = 4, strategic = true, enabled = true}
+	siteEntities = {ordinary, sacred, city, untracked}
+	progressQueries = {}
+	_G[state .. "_SACRED_SITE_OBJECTIVES"] = {}
+	_G[state .. "_SACRED_SITE_EGROUP"] = {ordinary, sacred, city}
+	local tick = _G[prefix .. "_OnTimerTick"]
+	local changed = _G[prefix .. "_OnStrategicPointChanged"]
+
+	_G[prefix .. "_TreatyStarted"]()
+	_G[prefix .. "_OnPlay"]()
+	equal(#_G[state .. "_SACRED_SITE_OBJECTIVES"], 2, mode .. " filters non-strategic sites")
+	equal(sacred.enabled, false, mode .. " disables capture during the opening treaty")
+	equal(intervalRules[tick], true, mode .. " schedules the objective update")
+	equal(events[changed], GE_StrategicPointChanged, mode .. " tracks capture events")
+	tick()
+	changed({strategicPointEntity = city})
+	equal(#progressQueries, 0, mode .. " does not query points disabled by a treaty")
+
+	_G[prefix .. "_TreatyEnded"]()
+	equal(sacred.enabled, true, mode .. " re-enables capture after the treaty")
+	tick()
+	equal(#progressQueries, 2, mode .. " resumes progress queries after expiry")
+	changed({strategicPointEntity = ordinary})
+	changed({strategicPointEntity = untracked})
+	equal(#progressQueries, 2, mode .. " ignores unrelated events")
+	changed({strategicPointEntity = city, changeType = 6})
+	equal(#progressQueries, 3, mode .. " handles events on tracked sites")
+
+	siteEntities[2] = {id = 2, strategic = true, enabled = true}
+	siteEntities[3] = nil
+	tick()
+	equal(#progressQueries, 4, mode .. " queries the resolved handle and skips missing entities")
+	equal(progressQueries[4], 2, mode .. " uses the same site ID after a handle change")
+
+	_G[state .. "_SACRED_SITE_OBJECTIVES"] = {}
+	_G[state .. "_SACRED_SITE_EGROUP"] = {ordinary}
+	events[changed], intervalRules[tick] = nil, nil
+	_G[prefix .. "_OnPlay"]()
+	equal(modules[prefix], false, mode .. " unregisters without usable sites")
+	equal(events[changed], nil, mode .. " leaves events unregistered without usable sites")
+	equal(intervalRules[tick], nil, mode .. " leaves rules unregistered without usable sites")
+end
+
 print("Gameplay checks passed (mocked SCAR engine).")
