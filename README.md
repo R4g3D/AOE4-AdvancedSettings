@@ -1,6 +1,10 @@
 # AOE4-AdvancedGameSettings
 Game mode for Age of Empires IV, that provides new options for players to customize their games. 
 
+This repository is based on [Advanced Game Settings by Woprok and its contributors](https://github.com/Woprok/AOE4-AdvancedGameSettings) and is distributed under [GPL v3](LICENSE.md). The current checkout still uses the upstream mod identity. The planned sandbox options are described in [compatibility and implementation notes](docs/COMPATIBILITY.md).
+
+See the [build guide](docs/BUILD.md) to build and install a local copy, the [architecture guide](docs/ARCHITECTURE.md) for the SCAR and lobby configuration, and the [test guide](docs/TESTING.md) for in-game checks.
+
 ## Features:
 * Regicide  
 _Each player starts with a king unit and goal is to protect player's king and defeat all other kings._
