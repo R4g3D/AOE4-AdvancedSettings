@@ -21,7 +21,7 @@ To regenerate the checked-in profile for this release, fetch `buildings/all.json
 
 ## Latest verified build
 
-On Windows Steam `17.1.12465`, the Editor packaged and installed `1.0.2`. The 2,154,533-byte archive has SHA-256 `6540cf3e150cdc2206e5083068ecdf329432c4bd464ae66c89f64710dce0508e`. All six compiled summaries match the localisation sources. The archive retains its UUID, cover, 99 SCAR scripts, and five Game Mode descriptors. The SCAR version constant is the only script change from `1.0.1`. Source and archive checks covered 103 imports, all 25 wonders, 1,900 research assignments and 189 age progression items. The mocked regression suite passed.
+On Windows Steam `17.1.12465`, the Editor packaged and installed `1.0.2`. The 2,154,528-byte archive has SHA-256 `28560dd31dd9678c48c2ae88d2a5324f9d7f54bbbe2ed7597ddca90a6ad869aa`. All six compiled summaries match the localisation sources. The rebuilt package includes the revised Czech tribute description (localisation ID 105). The archive retains its UUID, cover, 99 SCAR scripts, and five Game Mode descriptors. The SCAR version constant is the only script change from `1.0.1`. Source and archive checks covered 103 imports, all 25 wonders, 1,900 research assignments and 189 age progression items. The mocked regression suite passed.
 
 | Check | Result |
 | --- | --- |
