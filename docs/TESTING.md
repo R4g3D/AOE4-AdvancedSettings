@@ -23,11 +23,17 @@ To regenerate the checked-in profile for this release, fetch `buildings/all.json
 
 On Windows Steam `17.1.12465`, the editor packaged and installed the `1.0.0` release candidate. The 2,153,523-byte archive has SHA-256 `9717a20d575d63aabb5a5fccf083ec95aa9494fd397382d8f5f4119fb375fc41`. Package validation found the new UUID, embedded version, cover, 99 SCAR scripts, all five Game Mode descriptors, and six locales. Source and archive checks also covered 103 imports, all 25 wonders, 1,900 research assignments and 189 age progression items. The mocked regression suite passed.
 
-The client loaded the release UUID and displayed **Game Mode** in Mod Manager before the last diagnostic-only rebuild. Publisher category, live skirmish, 2v2, and save/restore are separate checks. The [historical incident report](MULTIPLAYER-INCIDENTS.md) records the two original fatal startup paths and their exact source locations.
+| Check | Result |
+| --- | --- |
+| Clean packaging and install | The official Editor rebuild reproduced the same SHA-256. The two previous local packages were removed and one release package was installed. Package validation passed on the installed copy. |
+| Client registration and publishing preview | The client loaded the single local release UUID and all five descriptors. Mod Manager and Mod Publisher both displayed **Game Mode**. The Publisher preview showed the new cover and the versioned description. |
+| Skirmish setup | Selected **Advanced Settings** in Game Setup and confirmed that its custom options, including Resource Deposit Multiplier, appeared. A live skirmish and the 10× deposit check remain pending. |
+| Multiplayer | The consolidated live 2v2 remains pending. The [historical incident report](MULTIPLAYER-INCIDENTS.md) records the two original fatal startup paths and their exact source locations. |
+| Save and restore | The mocked restore check passed. In-game save and restore remains pending. |
 
 Actionlint 1.7.12 passed both workflows locally. The GitHub-hosted workflows can run after the branch or release tag is pushed.
 
-An earlier build loaded all five game-mode descriptors and appeared as a separate entry in My Mods. The earlier 10× startup failure is documented in [compatibility](COMPATIBILITY.md#resource-deposit-evidence). The current build's live match result is pending.
+The earlier 10× startup failure is documented in [compatibility](COMPATIBILITY.md#resource-deposit-evidence).
 
 ## Consolidated compatibility test
 
