@@ -41,12 +41,6 @@ function AGS_ResourceDeposits_OnSpawn(context)
 	end
 end
 
-function AGS_ResourceDeposits_OnEnabled(context)
-	if context and context.entity then
-		ScaleDeposit(context.entity)
-	end
-end
-
 function AGS_ResourceDeposits_OnAnimalKilled(context)
 	local entity = context and context.victim
 	if entity and Entity_IsOfType(entity, "animal_gatherable") then
@@ -57,9 +51,6 @@ end
 local function RegisterEvents()
 	if not Rule_Exists(AGS_ResourceDeposits_OnSpawn) then
 		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnSpawn, GE_EntitySpawn)
-	end
-	if not Rule_Exists(AGS_ResourceDeposits_OnEnabled) then
-		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnEnabled, GE_ResourceEnabled)
 	end
 	if not Rule_Exists(AGS_ResourceDeposits_OnAnimalKilled) then
 		Rule_AddGlobalEvent(AGS_ResourceDeposits_OnAnimalKilled, GE_EntityKilled)
@@ -80,7 +71,7 @@ function AGS_ResourceDeposits_OnPlay()
 		return false
 	end)
 	EGroup_Destroy(group)
-	AGS_Print("AGS_ResourceDeposits_OnPlay", { Multiplier = AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier, Deposits = scaled })
+	AGS_Log("Deposits " .. AGS_GLOBAL_SETTINGS.ResourceDepositMultiplier .. "x, scaled " .. scaled .. " on startup")
 end
 
 function AGS_ResourceDeposits_OnGameRestore()
@@ -93,7 +84,10 @@ function AGS_ResourceDeposits_OnGameRestore()
 end
 
 function AGS_ResourceDeposits_OnGameOver()
-	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnSpawn)
-	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnEnabled)
-	Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnAnimalKilled)
+	if Rule_Exists(AGS_ResourceDeposits_OnSpawn) then
+		Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnSpawn)
+	end
+	if Rule_Exists(AGS_ResourceDeposits_OnAnimalKilled) then
+		Rule_RemoveGlobalEvent(AGS_ResourceDeposits_OnAnimalKilled)
+	end
 end
